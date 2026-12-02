@@ -1,0 +1,315 @@
+{
+  "machine": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "processor": "arm",
+  "startkit": "v3.1.0",
+  "summary": {
+    "random400_fast": {
+      "episodes": 9,
+      "tasks_mean": 416.1111111111111,
+      "tasks_min": 411,
+      "tasks_max": 423,
+      "largest_spread_within_one_seed": 7,
+      "seconds_mean": 5.836666666666667,
+      "ticks_per_second": 102.79840091376356,
+      "errors": 0
+    },
+    "random400_default": {
+      "episodes": 2,
+      "tasks_mean": 416.5,
+      "tasks_min": 414,
+      "tasks_max": 419,
+      "largest_spread_within_one_seed": 5,
+      "seconds_mean": 53.075,
+      "ticks_per_second": 11.304757418747055,
+      "errors": 0
+    },
+    "warehouse2500_default": {
+      "episodes": 2,
+      "tasks_mean": 13,
+      "tasks_min": 12,
+      "tasks_max": 14,
+      "largest_spread_within_one_seed": null,
+      "seconds_mean": 54.195,
+      "ticks_per_second": 11.071132023249378,
+      "errors": 0
+    },
+    "warehouse2500_half": {
+      "episodes": 1,
+      "tasks_mean": 2,
+      "tasks_min": 2,
+      "tasks_max": 2,
+      "largest_spread_within_one_seed": null,
+      "seconds_mean": 24.28,
+      "ticks_per_second": 24.71169686985173,
+      "errors": 0
+    }
+  },
+  "episodes": [
+    {
+      "case": "random400_fast",
+      "repeat": 0,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 0,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 423,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.83
+    },
+    {
+      "case": "random400_fast",
+      "repeat": 1,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 0,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 418,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.83
+    },
+    {
+      "case": "random400_fast",
+      "repeat": 2,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 0,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 416,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.85
+    },
+    {
+      "case": "random400_fast",
+      "repeat": 0,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 1,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 414,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.84
+    },
+    {
+      "case": "random400_fast",
+      "repeat": 1,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 1,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 419,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.84
+    },
+    {
+      "case": "random400_fast",
+      "repeat": 2,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 1,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 417,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.83
+    },
+    {
+      "case": "random400_fast",
+      "repeat": 0,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 2,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 414,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.84
+    },
+    {
+      "case": "random400_fast",
+      "repeat": 1,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 2,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 413,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.84
+    },
+    {
+      "case": "random400_fast",
+      "repeat": 2,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 2,
+      "limits": {
+        "plan_comm": 200,
+        "action_move": 20,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 411,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 5.83
+    },
+    {
+      "case": "random400_default",
+      "repeat": 0,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 0,
+      "limits": {
+        "plan_comm": 1000,
+        "action_move": 100,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 414,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 53.1
+    },
+    {
+      "case": "random400_default",
+      "repeat": 1,
+      "problem": "random.domain/random-example_400.json",
+      "ticks": 600,
+      "delay_seed": 0,
+      "limits": {
+        "plan_comm": 1000,
+        "action_move": 100,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 400,
+      "tasks_finished": 419,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 53.05
+    },
+    {
+      "case": "warehouse2500_default",
+      "repeat": 0,
+      "problem": "warehouse.domain/fulfill-example_2500.json",
+      "ticks": 600,
+      "delay_seed": 0,
+      "limits": {
+        "plan_comm": 1000,
+        "action_move": 100,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 2500,
+      "tasks_finished": 12,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 54.17
+    },
+    {
+      "case": "warehouse2500_default",
+      "repeat": 0,
+      "problem": "warehouse.domain/fulfill-example_2500.json",
+      "ticks": 600,
+      "delay_seed": 1,
+      "limits": {
+        "plan_comm": 1000,
+        "action_move": 100,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 2500,
+      "tasks_finished": 14,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 54.22
+    },
+    {
+      "case": "warehouse2500_half",
+      "repeat": 0,
+      "problem": "warehouse.domain/fulfill-example_2500.json",
+      "ticks": 600,
+      "delay_seed": 0,
+      "limits": {
+        "plan_comm": 500,
+        "action_move": 50,
+        "initial_plan": 1000,
+        "preprocess": 30000
+      },
+      "team_size": 2500,
+      "tasks_finished": 2,
+      "planner_errors": 0,
+      "schedule_errors": 0,
+      "entry_timeouts": 0,
+      "seconds": 24.28
+    }
+  ]
+}
