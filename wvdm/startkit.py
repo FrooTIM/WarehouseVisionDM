@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import subprocess
 import time
 from dataclasses import dataclass
@@ -24,7 +26,8 @@ class Limits:
 
 
 def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed: int | None = None,
-                tag: str = "run") -> dict:
+                tag: str = "run", events: list | None = None, closures: list | None = None,
+                telemetry_rule: tuple | None = None) -> dict:
     """One episode of the unchanged solver.  `problem` is a path under example_problems, e.g.
     'random.domain/random-example_400.json'.  With `delay_seed` the seed of the Start-Kit's own
     delay generator is replaced; nothing else in the problem file changes."""
@@ -38,8 +41,22 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
     command = [str(BINARY), "-i", str(variant), "-o", str(output), "-s", str(ticks), "-c", "3", "-d", "3",
                "-t", str(limits.plan_comm), "-a", str(limits.action_move), "-n", str(limits.initial_plan),
                "-p", str(limits.preprocess)]
+    # Our event layer (patches/startkit_events.patch): hidden blocked cells in the simulator,
+    # closures in the planner's copy of the map, and a telemetry-only closing rule.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("WVDM_")}
+    extra = []
+    for name, value in (("WVDM_EVENTS", events), ("WVDM_CLOSURES", closures)):
+        if value:
+            path = source.with_name(f"_wvdm_{tag}_{name.lower()}.json")
+            path.write_text(json.dumps(value))
+            env[name] = str(path)
+            extra.append(path)
+    if telemetry_rule:
+        env["WVDM_TELEMETRY_RULE"] = f"{telemetry_rule[0]},{telemetry_rule[1]}"
     started = time.time()
-    done = subprocess.run(command, cwd=STARTKIT, capture_output=True, text=True)
+    done = subprocess.run(command, cwd=STARTKIT, capture_output=True, text=True, env=env)
+    for path in extra:
+        path.unlink()
     seconds = time.time() - started
     if done.returncode != 0 or not output.exists():
         raise RuntimeError(f"Start-Kit failed ({done.returncode}): {done.stderr[-500:]}")
@@ -50,4 +67,13 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
             "limits": limits.__dict__, "team_size": summary["teamSize"],
             "tasks_finished": summary["numTaskFinished"], "planner_errors": summary["numPlannerErrors"],
             "schedule_errors": summary["numScheduleErrors"], "entry_timeouts": summary["numEntryTimeouts"],
+            "blocked_moves": _counter(done.stderr, "blocked_moves"),
+            "closures_made": _counter(done.stderr, "closures_made"), "rebuilds": _counter(done.stderr, "rebuilds"),
             "seconds": round(seconds, 2)}
+
+
+def _counter(text: str, name: str):
+    """Last value of a counter the event layer prints to stderr (blocked moves are reported every
+    50th, so that one is a lower bound), or None when nothing was printed."""
+    found = re.findall(rf"{name} (\d+)", text)
+    return int(found[-1]) if found else None
