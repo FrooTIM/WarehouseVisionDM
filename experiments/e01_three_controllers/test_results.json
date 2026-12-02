@@ -1,0 +1,51 @@
+{
+  "split": "test",
+  "episodes": 160,
+  "failed_episodes": {
+    "telemetry_only": 1
+  },
+  "retained_mean": {
+    "detect_standard": 91.62332011983226,
+    "oracle": 93.76400925627604,
+    "telemetry_only": 89.41417642993842
+  },
+  "episodes_per_arm": {
+    "detect_standard": 40,
+    "oracle": 40,
+    "telemetry_only": 39
+  },
+  "paired_episodes": 39,
+  "loss_of_telemetry_only_points": [
+    10.585823570061553,
+    9.217647369869002,
+    11.9673582568656
+  ],
+  "oracle_headroom_points": [
+    4.485150912134154,
+    3.4560414120225977,
+    5.588639396211255
+  ],
+  "detect_standard_gain_points": [
+    2.4232547035681877,
+    0.2222465829945181,
+    4.1959853734125625
+  ],
+  "oracle_minus_detect_standard_points": [
+    2.0618962085659662,
+    0.23731595339829137,
+    4.352644047768235
+  ],
+  "detect_standard_share_of_headroom": [
+    0.5402838725029965,
+    0.04961060822271071,
+    0.9422356102665232
+  ],
+  "best_telemetry_share_of_headroom": 0.0,
+  "hypotheses": {
+    "H1_loss_at_least_2_points": true,
+    "H2_headroom_at_least_1.5_points": true,
+    "H2_strong_headroom_at_least_3_points": true,
+    "H3_telemetry_recovers_less_than_80_percent": true,
+    "H4_verdict": "continue"
+  }
+}
