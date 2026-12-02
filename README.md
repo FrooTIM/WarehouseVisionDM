@@ -25,6 +25,8 @@
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | измерения M1–M5, контролируемые опыты C1–C3, решающий эксперимент с правилами GO/STOP, порядок работ |
 | [docs/meetings/2026-11-30_team_call.md](docs/meetings/2026-11-30_team_call.md) | итоги командного созвона |
 | [docs/meetings/2026-12-02_advisor.md](docs/meetings/2026-12-02_advisor.md) | итоги встречи с научным руководителем |
+| [docs/LITERATURE_LINKS.md](docs/LITERATURE_LINKS.md) | ссылки для обзора литературы с результатами проверки |
+| [docs/LESSONS_FROM_PRIOR_WORK.md](docs/LESSONS_FROM_PRIOR_WORK.md) | что переносится из предыдущих работ: процедура, предупреждения, граница применимости |
 | `docs/source/` | исходные файлы Word, из которых получены два первых документа |
 
 `PROPOSAL.md` и `EXPERIMENTS.md` получены из файлов Word автоматически (pandoc) и не редактировались. Правки вносить в Markdown; файлы Word оставлены как точка отсчёта.
