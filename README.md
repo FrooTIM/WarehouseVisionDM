@@ -27,6 +27,7 @@
 | [docs/meetings/2026-12-02_advisor.md](docs/meetings/2026-12-02_advisor.md) | итоги встречи с научным руководителем |
 | [docs/LITERATURE_LINKS.md](docs/LITERATURE_LINKS.md) | ссылки для обзора литературы с результатами проверки |
 | [docs/LESSONS_FROM_PRIOR_WORK.md](docs/LESSONS_FROM_PRIOR_WORK.md) | что переносится из предыдущих работ: процедура, предупреждения, граница применимости |
+| [docs/PAPER_SKELETON.md](docs/PAPER_SKELETON.md) | каркас статьи по образцу HALO (ICML 2026): разделы, объём, рисунки, таблицы |
 | [docs/PLAN_BY_DAYS.md](docs/PLAN_BY_DAYS.md) | план по дням до середины декабря |
 | [docs/STARTKIT_NOTES.md](docs/STARTKIT_NOTES.md) | что выяснилось при первом запуске солвера LoRR |
 | `docs/source/` | исходные файлы Word, из которых получены два первых документа |
