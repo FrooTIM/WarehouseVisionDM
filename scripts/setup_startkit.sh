@@ -11,6 +11,10 @@ if [ ! -d "$DEST/.git" ]; then
   git clone --branch "$TAG" --depth 1 https://github.com/MAPF-Competition/Start-Kit.git "$DEST"
 fi
 [ "$(git -C "$DEST" rev-parse HEAD)" = "$COMMIT" ] || { echo "Start-Kit is not at $COMMIT" >&2; exit 1; }
+# Our event layer: hidden blocked cells (see patches/startkit_events.patch). Applied once.
+if git -C "$DEST" apply --check "$ROOT/patches/startkit_events.patch" 2>/dev/null; then
+  git -C "$DEST" apply "$ROOT/patches/startkit_events.patch"
+fi
 FLAGS=""
 if [ "$(uname)" = "Darwin" ]; then
   # Some Command Line Tools installs leave an incomplete libc++ header directory that hides

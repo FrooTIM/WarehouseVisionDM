@@ -1,0 +1,80 @@
+diff --git a/src/Simulator.cpp b/src/Simulator.cpp
+index 6160cd7..f2328b4 100644
+--- a/src/Simulator.cpp
++++ b/src/Simulator.cpp
+@@ -3,6 +3,61 @@
+ #include <sstream>
+ #include <stdexcept>
+ using json = nlohmann::ordered_json;
++#include <cstdlib>
++#include <fstream>
++#include <iostream>
++
++// --- WarehouseVisionDM event layer -------------------------------------------------------
++// Hidden events: cells that are physically blocked during [start, end).  The planner is not
++// told.  A robot whose forward move would enter a blocked cell stays where it is, so the
++// event reaches telemetry only as a move that did not happen.  The schedule is read once from
++// the JSON file named by the environment variable WVDM_EVENTS:
++//   [{"cells": [loc, ...], "start": tick, "end": tick}, ...]
++namespace wvdm {
++extern long blocked_moves;
++struct HiddenEvent { std::vector<int> cells; int start; int end; };
++
++const std::vector<HiddenEvent>& hidden_events()
++{
++    static std::vector<HiddenEvent> events;
++    static bool loaded = false;
++    if (!loaded)
++    {
++        loaded = true;
++        const char* path = std::getenv("WVDM_EVENTS");
++        if (path != nullptr)
++        {
++            std::atexit([]{ std::cerr << "WVDM blocked_moves " << wvdm::blocked_moves << std::endl; });
++            std::ifstream in(path);
++            if (!in) { throw std::runtime_error(std::string("WVDM_EVENTS: cannot open ") + path); }
++            nlohmann::json data = nlohmann::json::parse(in);
++            for (const auto& e : data)
++            {
++                events.push_back({e.at("cells").get<std::vector<int>>(), e.at("start").get<int>(), e.at("end").get<int>()});
++            }
++        }
++    }
++    return events;
++}
++
++bool blocked(int location, int tick)
++{
++    for (const auto& e : hidden_events())
++    {
++        if (tick >= e.start && tick < e.end)
++        {
++            for (int cell : e.cells) { if (cell == location) return true; }
++        }
++    }
++    return false;
++}
++long blocked_moves = 0;   // forward moves refused by a hidden event
++int step_of(int orientation, int cols)   // the same table as ActionModelWithRotate::moves
++{
++    switch (orientation) { case 0: return 1; case 1: return cols; case 2: return -1; default: return -cols; }
++}
++} // namespace wvdm
++// ------------------------------------------------------------------------------------------
+ 
+ namespace {
+ 
+@@ -176,6 +231,13 @@ vector<State> Simulator::move(int move_time_limit) //move one single 100ms step
+             // cout<<"agent "<<i<<" delayed"<<endl;
+             actions[i] = Action::W;
+         }
++        // WarehouseVisionDM: a forward move into a cell blocked by a hidden event does not happen
++        if (actions[i] == Action::FW && curr_states[i].counter.count == 0 &&
++            wvdm::blocked(curr_states[i].location + wvdm::step_of(curr_states[i].orientation, map.cols), timestep))
++        {
++            actions[i] = Action::W;
++            wvdm::blocked_moves++;
++        }
+         record_planned_movements(actions[i], i);
+         // if (actions[i] == Action::FW)
+ 
