@@ -83,6 +83,8 @@ def main() -> None:
     """Without arguments: E03 as registered (answers.json).  With MODEL SCENES MODE: one E03b
     condition, written to answers_<model>_<scenes>_<mode>.json."""
     import sys
+    if len(sys.argv) not in (1, 4):
+        raise SystemExit("usage: query.py  |  query.py MODEL SCENES MODE")   # never fall back to overwriting answers.json
     model, folder, mode = (sys.argv[1], sys.argv[2], sys.argv[3]) if len(sys.argv) == 4 else (MODEL, "scenes", "both")
     scenes = json.loads((HERE / "scenes.json").read_text())
     rows = []

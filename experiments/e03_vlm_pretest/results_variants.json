@@ -1,0 +1,63 @@
+{
+  "qwen2.5vl-7b_scenes_both": {
+    "implied_action_1frame_of_18": 10,
+    "implied_action_3frames_of_18": 10,
+    "event_1frame_of_18": 7,
+    "reads_unambiguous_1frame_of_9": 4,
+    "temporal_gain_ambiguous_of_9": 0,
+    "action_3frames_of_18": 4,
+    "action_1frame_of_18": 4,
+    "event_3frames_of_18": 6,
+    "unanswered": 0,
+    "verdict": "against"
+  },
+  "qwen2.5vl-7b_scenes_event_only": {
+    "implied_action_1frame_of_18": 12,
+    "implied_action_3frames_of_18": 9,
+    "event_1frame_of_18": 9,
+    "reads_unambiguous_1frame_of_9": 9,
+    "temporal_gain_ambiguous_of_9": 0,
+    "action_3frames_of_18": 9,
+    "action_1frame_of_18": 12,
+    "event_3frames_of_18": 6,
+    "unanswered": 0,
+    "verdict": "unclear"
+  },
+  "qwen2.5vl-7b_scenes_zoomed_both": {
+    "implied_action_1frame_of_18": 12,
+    "implied_action_3frames_of_18": 12,
+    "event_1frame_of_18": 6,
+    "reads_unambiguous_1frame_of_9": 6,
+    "temporal_gain_ambiguous_of_9": 0,
+    "action_3frames_of_18": 6,
+    "action_1frame_of_18": 6,
+    "event_3frames_of_18": 8,
+    "unanswered": 0,
+    "verdict": "against"
+  },
+  "qwen2.5vl-7b_scenes_zoomed_event_only": {
+    "implied_action_1frame_of_18": 12,
+    "implied_action_3frames_of_18": 9,
+    "event_1frame_of_18": 9,
+    "reads_unambiguous_1frame_of_9": 9,
+    "temporal_gain_ambiguous_of_9": 0,
+    "action_3frames_of_18": 9,
+    "action_1frame_of_18": 12,
+    "event_3frames_of_18": 6,
+    "unanswered": 0,
+    "verdict": "unclear"
+  },
+  "qwen2.5vl-7b_scenes_zoomed_separate_event_only": {
+    "implied_action_1frame_of_18": 12,
+    "implied_action_3frames_of_18": 6,
+    "event_1frame_of_18": 9,
+    "reads_unambiguous_1frame_of_9": 9,
+    "temporal_gain_ambiguous_of_9": 0,
+    "action_3frames_of_18": 6,
+    "action_1frame_of_18": 12,
+    "event_3frames_of_18": 6,
+    "unanswered": 0,
+    "verdict": "against"
+  },
+  "_overall": "unclear"
+}
