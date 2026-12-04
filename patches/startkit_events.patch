@@ -1,5 +1,50 @@
+diff --git a/default_planner/default_executor.cpp b/default_planner/default_executor.cpp
+index 48488e6..d997e7e 100644
+--- a/default_planner/default_executor.cpp
++++ b/default_planner/default_executor.cpp
+@@ -9,6 +9,8 @@
+ //   delay probabilities. AAAI Conference on Artificial Intelligence, Vol. 31.
+ 
+ #include "default_executor.h"
++#include <set>
++namespace wvdm { bool release_enabled(); std::set<int> take_refused(); }   // Simulator.cpp
+ 
+ namespace DefaultPlanner{
+ 
+@@ -54,6 +56,23 @@ vector<State> execute_process_new_plan(int sync_time_limit, Plan& plan_struct, v
+         previous_locations[i] = env->system_states[i].location; //for use of keep track of tpg in move function
+     }
+ 
++    // WarehouseVisionDM (WVDM_RELEASE=1): a robot whose forward move was refused by a hidden event
++    // gives up its committed actions.  The plan just received was made from a predicted state it
++    // will not reach, so it is ignored for that robot this round; its next plan starts from where
++    // it really is.  Without this, a refused robot stays committed to the blocked cell until the
++    // event ends and nothing the planner does can move it.
++    std::vector<char> ignore_plan(env->num_of_agents, 0);
++    if (wvdm::release_enabled())
++    {
++        for (int i : wvdm::take_refused())
++        {
++            if (i < 0 || i >= env->num_of_agents) continue;
++            staged_actions[i].clear();
++            predicted_states[i] = env->system_states[i];
++            ignore_plan[i] = 1;
++        }
++    }
++
+     auto curr_states = predicted_states;
+ 
+     int moves[4] = {1, env->cols, -1, -env->cols};
+@@ -64,6 +83,7 @@ vector<State> execute_process_new_plan(int sync_time_limit, Plan& plan_struct, v
+     {
+         for (int i = 0; i < plan.size(); i++)
+         {
++            if (ignore_plan[i]) { curr_states[i].timestep += 1; continue; }
+             int new_location = curr_states[i].location;
+             int new_orientation = curr_states[i].orientation;
+ 
 diff --git a/default_planner/heuristics.cpp b/default_planner/heuristics.cpp
-index 803879d..fb54810 100644
+index 803879d..de6173b 100644
 --- a/default_planner/heuristics.cpp
 +++ b/default_planner/heuristics.cpp
 @@ -10,6 +10,17 @@ std::unordered_map<int, HeuristicTable> global_heuristictable;
@@ -37,6 +82,15 @@ index 803879d..fb54810 100644
  	if (is_large_map(env))
  		return manhattanDistance(source, target, env);
  	else{
+@@ -149,7 +161,7 @@ std::pair<int,int> get_source_2_path(Dist2Path& dp, SharedEnvironment* env, int
+ 	{
+ 		d2p curr = dp.open.front();
+ 		dp.open.pop_front();
+-		getNeighborLocs(ns,neighbors,curr.id);
++		getNeighborLocs(wvdm_reverse_neighbors.empty() ? ns : &wvdm_reverse_neighbors,neighbors,curr.id);
+ 		for (int next_location : neighbors)
+ 		{
+ 			cost = curr.cost + 1;
 diff --git a/default_planner/heuristics.h b/default_planner/heuristics.h
 index 84bb171..e84ed6c 100644
 --- a/default_planner/heuristics.h
@@ -52,10 +106,10 @@ index 84bb171..e84ed6c 100644
  void init_heuristic(HeuristicTable& ht, SharedEnvironment* env, int goal_location);
  
 diff --git a/default_planner/planner.cpp b/default_planner/planner.cpp
-index 6797dc7..abe5796 100644
+index 6797dc7..e4268a9 100644
 --- a/default_planner/planner.cpp
 +++ b/default_planner/planner.cpp
-@@ -22,6 +22,14 @@
+@@ -22,6 +22,15 @@
  #include "const.h"
  #include <chrono>
  #include <iostream>
@@ -67,10 +121,11 @@ index 6797dc7..abe5796 100644
 +#include <deque>
 +#include <sstream>
 +#include "nlohmann/json.hpp"
++namespace wvdm { int first_bump_of(int k); }   // defined in Simulator.cpp
  
  
  namespace DefaultPlanner{
-@@ -111,7 +119,7 @@ namespace DefaultPlanner{
+@@ -111,7 +120,7 @@ namespace DefaultPlanner{
              if (std::chrono::steady_clock::now() < flow_end_time){
                  for (int j = 0; j < env->goal_locations[i].size(); j++)
                  {
@@ -79,7 +134,7 @@ index 6797dc7..abe5796 100644
                      if (trajLNS.heuristics.find(goal_loc) == trajLNS.heuristics.end() ||
                          trajLNS.heuristics[goal_loc].empty()){
                          init_heuristic(trajLNS.heuristics[goal_loc], env, goal_loc);
-@@ -125,7 +133,7 @@ namespace DefaultPlanner{
+@@ -125,7 +134,7 @@ namespace DefaultPlanner{
                  local_priority[i] = p_copy[i];
              }
              else{
@@ -88,7 +143,7 @@ index 6797dc7..abe5796 100644
              }
  
              // detect guide-path mismatch (goal changed or no guide path)
-@@ -199,7 +207,7 @@ namespace DefaultPlanner{
+@@ -199,7 +208,7 @@ namespace DefaultPlanner{
                  local_priority[i] = p_copy[i];
              }
              else{
@@ -97,7 +152,7 @@ index 6797dc7..abe5796 100644
                  local_priority[i] = local_priority[i] + 1;
              }
  
-@@ -340,9 +348,191 @@ namespace DefaultPlanner{
+@@ -340,9 +349,241 @@ namespace DefaultPlanner{
       * Finally, it computes the actions for the agents using PIBT that follows the guide path heuristics and returns the actions.
       * Note that the default planner ignores the turning action costs, and post-processes turning actions as additional delays on top of original plan.
       */
@@ -122,6 +177,13 @@ index 6797dc7..abe5796 100644
 +    std::map<int, std::vector<std::pair<int,int>>> reports;   // cell -> (robot, tick) of stalls in front of it
 +    std::vector<int> last_loc, since;
 +    long closures_made = 0, rebuilds = 0;
++    bool partial_rebuild = false;          // WVDM_REBUILD=partial: keep guide paths that avoid closed cells
++    // WVDM_TELEMETRY_IDEAL: "end" closes an event's cells from the first refused move until the event
++    // ends; "fixed,T" closes them for T ticks from the first refused move.  Upper bounds for a
++    // controller that only sees telemetry but infers events perfectly from the first refused move.
++    int ideal_mode = 0, ideal_fixed = 0;   // 0 off, 1 end, 2 fixed
++    struct EventCells { std::vector<int> cells; int end; };
++    std::vector<EventCells> event_cells;
 +    const int MAX_RULE_CELLS = 12;   // the telemetry rule never keeps more cells closed than this
 +
 +    void load(SharedEnvironment* env)
@@ -136,6 +198,20 @@ index 6797dc7..abe5796 100644
 +            nlohmann::json data = nlohmann::json::parse(in);
 +            for (const auto& c : data)
 +                schedule.push_back({c.at("cells").get<std::vector<int>>(), c.at("from").get<int>(), c.at("to").get<int>()});
++        }
++        if (const char* mode = std::getenv("WVDM_REBUILD")) partial_rebuild = std::string(mode) == "partial";
++        if (const char* ideal = std::getenv("WVDM_TELEMETRY_IDEAL"))
++        {
++            std::string spec(ideal);
++            if (spec == "end") ideal_mode = 1;
++            else if (spec.rfind("fixed,", 0) == 0) { ideal_mode = 2; ideal_fixed = std::stoi(spec.substr(6)); }
++            const char* events_path = std::getenv("WVDM_EVENTS");
++            if (ideal_mode != 0 && events_path != nullptr)
++            {
++                std::ifstream in(events_path);
++                nlohmann::json data = nlohmann::json::parse(in);
++                for (const auto& e : data) event_cells.push_back({e.at("cells").get<std::vector<int>>(), e.at("end").get<int>()});
++            }
 +        }
 +        if (const char* rule = std::getenv("WVDM_TELEMETRY_RULE"))
 +        {
@@ -190,7 +266,7 @@ index 6797dc7..abe5796 100644
 +        static int dbg_calls = 0;
 +        if (dbg_calls++ % 20 == 0 && std::getenv("WVDM_DEBUG")) std::cerr << "WVDM dbg call " << dbg_calls << " t=" << env->system_timestep << " sched=" << schedule.size() << std::endl;
 +        telemetry_rule(env);
-+        if (schedule.empty()) return false;
++        if (schedule.empty() && ideal_mode == 0) return false;
 +        std::set<int> now_active;
 +        auto collect = [&]{
 +            now_active.clear();
@@ -221,6 +297,17 @@ index 6797dc7..abe5796 100644
 +            return reached == open_cells;
 +        };
 +        collect();
++        if (ideal_mode != 0)
++        {
++            for (size_t k = 0; k < event_cells.size(); k++)
++            {
++                const int bump = ::wvdm::first_bump_of((int)k);
++                if (bump < 0) continue;
++                const int until = ideal_mode == 1 ? event_cells[k].end : bump + ideal_fixed;
++                if (env->system_timestep >= bump && env->system_timestep < until)
++                    for (int cell : event_cells[k].cells) now_active.insert(cell);
++            }
++        }
 +        for (int k = (int)schedule.size() - 1; k >= 0 && !connected(); k--)
 +        {
 +            if (schedule[k].by_rule && env->system_timestep < schedule[k].to) { schedule[k].to = env->system_timestep; collect(); }
@@ -281,8 +368,26 @@ index 6797dc7..abe5796 100644
 +        if (env != nullptr && env->num_of_agents > 0 && wvdm::update(env)){
 +            // the map changed for the planner: rebuild neighbours, distance tables and guide paths
 +            global_heuristictable.clear();
-+            new (&trajLNS) TrajLNS(env, global_heuristictable, global_neighbors);
-+            trajLNS.init_mem();
++            if (wvdm::partial_rebuild && trajLNS.trajs.size() == (size_t)env->num_of_agents)
++            {
++                // drop only the guide paths that enter a closed cell; refresh the distance-to-path
++                // tables of the others (they were computed on the old neighbour table)
++                for (int i = 0; i < env->num_of_agents; i++)
++                {
++                    auto& traj = trajLNS.trajs[i];
++                    if (traj.empty()) continue;
++                    bool enters = false;
++                    for (size_t j = 1; j < traj.size() && !enters; j++) enters = wvdm::active.count(traj[j]) > 0;
++                    if (enters) { remove_traj(trajLNS, i); traj.clear(); trajLNS.traj_dists[i] = Dist2Path(); }
++                    else init_dist_2_path(trajLNS.traj_dists[i], env, traj);
++                }
++            }
++            else
++            {
++                if (std::getenv("WVDM_RELEASE") != nullptr) trajLNS.~TrajLNS();   // v2 only: keep E01/E02 bit-identical
++                new (&trajLNS) TrajLNS(env, global_heuristictable, global_neighbors);
++                trajLNS.init_mem();
++            }
 +            decided.assign(env->num_of_agents, DCR({-1,DONE::DONE}));
 +            require_guide_path.assign(env->num_of_agents, false);
 +        }
@@ -290,14 +395,16 @@ index 6797dc7..abe5796 100644
          if (env == nullptr || env->num_of_agents <= 0){
              return;
 diff --git a/src/Simulator.cpp b/src/Simulator.cpp
-index 6160cd7..2979d95 100644
+index 6160cd7..68a1ff4 100644
 --- a/src/Simulator.cpp
 +++ b/src/Simulator.cpp
-@@ -3,6 +3,60 @@
+@@ -3,6 +3,86 @@
  #include <sstream>
  #include <stdexcept>
  using json = nlohmann::ordered_json;
 +#include <cstdlib>
++#include <set>
++#include <atomic>
 +#include <fstream>
 +#include <iostream>
 +
@@ -309,6 +416,7 @@ index 6160cd7..2979d95 100644
 +//   [{"cells": [loc, ...], "start": tick, "end": tick}, ...]
 +namespace wvdm {
 +extern long blocked_moves;
++extern std::set<int> refused_agents;
 +struct HiddenEvent { std::vector<int> cells; int start; int end; };
 +
 +const std::vector<HiddenEvent>& hidden_events()
@@ -333,13 +441,28 @@ index 6160cd7..2979d95 100644
 +    return events;
 +}
 +
++// First tick at which a robot failed to enter a cell of event k (-1: not yet).  Written by the
++// simulator thread, read by the planner thread.
++std::atomic<int> first_bump_tick[256];
++struct FirstBumpInit { FirstBumpInit() { for (auto& x : first_bump_tick) x.store(-1); } } first_bump_init;
++
 +bool blocked(int location, int tick)
 +{
-+    for (const auto& e : hidden_events())
++    const auto& events = hidden_events();
++    for (size_t k = 0; k < events.size(); k++)
 +    {
++        const auto& e = events[k];
 +        if (tick >= e.start && tick < e.end)
 +        {
-+            for (int cell : e.cells) { if (cell == location) return true; }
++            for (int cell : e.cells)
++            {
++                if (cell == location)
++                {
++                    int expected = -1;
++                    if (k < 256) first_bump_tick[k].compare_exchange_strong(expected, tick);
++                    return true;
++                }
++            }
 +        }
 +    }
 +    return false;
@@ -350,11 +473,19 @@ index 6160cd7..2979d95 100644
 +    switch (orientation) { case 0: return 1; case 1: return cols; case 2: return -1; default: return -cols; }
 +}
 +} // namespace wvdm
++namespace wvdm { int first_bump_of(int k) { return (k >= 0 && k < 256) ? first_bump_tick[k].load() : -1; } }
++// Robots whose forward move was refused by a hidden event since the last plan was processed.
++// Simulator and executor both run on the main thread, so no lock is needed.
++namespace wvdm {
++std::set<int> refused_agents;
++bool release_enabled() { static const bool on = std::getenv("WVDM_RELEASE") != nullptr && std::string(std::getenv("WVDM_RELEASE")) == "1"; return on; }
++std::set<int> take_refused() { std::set<int> out; out.swap(refused_agents); return out; }
++}
 +// ------------------------------------------------------------------------------------------
  
  namespace {
  
-@@ -176,6 +230,14 @@ vector<State> Simulator::move(int move_time_limit) //move one single 100ms step
+@@ -176,6 +256,15 @@ vector<State> Simulator::move(int move_time_limit) //move one single 100ms step
              // cout<<"agent "<<i<<" delayed"<<endl;
              actions[i] = Action::W;
          }
@@ -364,6 +495,7 @@ index 6160cd7..2979d95 100644
 +        {
 +            actions[i] = Action::W;
 +            wvdm::blocked_moves++;
++            wvdm::refused_agents.insert(i);
 +            if (wvdm::blocked_moves % 50 == 1) std::cerr << "WVDM sim t=" << timestep << " blocked_moves " << wvdm::blocked_moves << std::endl;
 +        }
          record_planned_movements(actions[i], i);

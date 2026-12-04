@@ -60,7 +60,7 @@ def analyze(split: str) -> dict:
         out["selected"] = {"oracle_threshold": threshold if threshold is not None else 10 ** 9,
                            "oracle_arm_on_dev": best, "telemetry_rule": rule, "telemetry_rule_arm_on_dev": best_rule}
         (HERE / "selected.json").write_text(json.dumps(out["selected"], indent=2) + "\n")
-    else:
+    else:   # test and replication
         rng = np.random.default_rng(0)
         seeds = sorted(set.intersection(*(set(v) for v in tr.values())))
         arm = {name: np.array([tr[name][s] for s in seeds]) for name in tr}

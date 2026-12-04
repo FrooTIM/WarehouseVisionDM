@@ -1,0 +1,371 @@
+diff --git a/default_planner/heuristics.cpp b/default_planner/heuristics.cpp
+index 803879d..fb54810 100644
+--- a/default_planner/heuristics.cpp
++++ b/default_planner/heuristics.cpp
+@@ -10,6 +10,17 @@ std::unordered_map<int, HeuristicTable> global_heuristictable;
+ bool global_heuristics_initialized = false;
+ Neighbors global_neighbors;
+ 
++// WarehouseVisionDM closures.  While cells are closed, robots may leave them but not enter:
++// global_neighbors holds the allowed forward moves, wvdm_reverse_neighbors the cells a robot
++// can come from (used by the backward search of the distance tables), and
++// wvdm_goal_substitute maps a goal inside a closed cell to the nearest open cell.
++Neighbors wvdm_reverse_neighbors;
++std::unordered_map<int, int> wvdm_goal_substitute;
++int wvdm_goal(int loc){
++	auto it = wvdm_goal_substitute.find(loc);
++	return it == wvdm_goal_substitute.end() ? loc : it->second;
++}
++
+ void init_neighbor(SharedEnvironment* env){
+ 	global_neighbors.resize(env->rows * env->cols);
+ 	for (int row=0; row<env->rows; row++){
+@@ -64,7 +75,7 @@ int get_heuristic(HeuristicTable& ht, SharedEnvironment* env, int source, Neighb
+ 			ht.open.pop_front();
+ 
+ 			
+-			getNeighborLocs(ns,neighbors,curr.location);
++			getNeighborLocs(wvdm_reverse_neighbors.empty() ? ns : &wvdm_reverse_neighbors,neighbors,curr.location);
+ 
+ 			
+ 			for (int next : neighbors)
+@@ -93,6 +104,7 @@ int get_heuristic(HeuristicTable& ht, SharedEnvironment* env, int source, Neighb
+ }
+ 
+ int get_h(SharedEnvironment* env, int source, int target){
++	target = wvdm_goal(target);
+ 	if (is_large_map(env))
+ 		return manhattanDistance(source, target, env);
+ 	else{
+diff --git a/default_planner/heuristics.h b/default_planner/heuristics.h
+index 84bb171..e84ed6c 100644
+--- a/default_planner/heuristics.h
++++ b/default_planner/heuristics.h
+@@ -13,6 +13,9 @@ namespace DefaultPlanner{
+ void init_heuristics(SharedEnvironment* env);
+ 
+ void init_neighbor(SharedEnvironment* env);
++extern Neighbors wvdm_reverse_neighbors;
++extern std::unordered_map<int, int> wvdm_goal_substitute;
++int wvdm_goal(int loc);
+ 
+ void init_heuristic(HeuristicTable& ht, SharedEnvironment* env, int goal_location);
+ 
+diff --git a/default_planner/planner.cpp b/default_planner/planner.cpp
+index 6797dc7..abe5796 100644
+--- a/default_planner/planner.cpp
++++ b/default_planner/planner.cpp
+@@ -22,6 +22,14 @@
+ #include "const.h"
+ #include <chrono>
+ #include <iostream>
++#include <cstdlib>
++#include <fstream>
++#include <set>
++#include <map>
++#include <algorithm>
++#include <deque>
++#include <sstream>
++#include "nlohmann/json.hpp"
+ 
+ 
+ namespace DefaultPlanner{
+@@ -111,7 +119,7 @@ namespace DefaultPlanner{
+             if (std::chrono::steady_clock::now() < flow_end_time){
+                 for (int j = 0; j < env->goal_locations[i].size(); j++)
+                 {
+-                    int goal_loc = env->goal_locations[i][j].first;
++                    int goal_loc = wvdm_goal(env->goal_locations[i][j].first);
+                     if (trajLNS.heuristics.find(goal_loc) == trajLNS.heuristics.end() ||
+                         trajLNS.heuristics[goal_loc].empty()){
+                         init_heuristic(trajLNS.heuristics[goal_loc], env, goal_loc);
+@@ -125,7 +133,7 @@ namespace DefaultPlanner{
+                 local_priority[i] = p_copy[i];
+             }
+             else{
+-                trajLNS.tasks[i] = env->goal_locations[i].front().first;
++                trajLNS.tasks[i] = wvdm_goal(env->goal_locations[i].front().first);
+             }
+ 
+             // detect guide-path mismatch (goal changed or no guide path)
+@@ -199,7 +207,7 @@ namespace DefaultPlanner{
+                 local_priority[i] = p_copy[i];
+             }
+             else{
+-                trajLNS.tasks[i] = env->goal_locations[i].front().first;
++                trajLNS.tasks[i] = wvdm_goal(env->goal_locations[i].front().first);
+                 local_priority[i] = local_priority[i] + 1;
+             }
+ 
+@@ -340,9 +348,191 @@ namespace DefaultPlanner{
+      * Finally, it computes the actions for the agents using PIBT that follows the guide path heuristics and returns the actions.
+      * Note that the default planner ignores the turning action costs, and post-processes turning actions as additional delays on top of original plan.
+      */
++    // --- WarehouseVisionDM: closures --------------------------------------------------------
++    // The supervisor's only strategy so far: close cells for the planner.  A closed cell is an
++    // cell robots may leave but not enter, in the planner only; the simulator's map is not touched.
++    //   WVDM_CLOSURES        JSON file [{"cells": [loc, ...], "from": tick, "to": tick}, ...]
++    //   WVDM_TELEMETRY_RULE  "T_stop,T_close": telemetry-only rule.  A robot whose next staged
++    //                        action is a forward move, that has not left its cell for T_stop
++    //                        ticks while the cell in front of it is free of obstacles and
++    //                        robots, and is not in a reported delay, files a report against
++    //                        that cell; the cell is closed for T_close ticks once K different
++    //                        robots reported it within 4 T_stop ticks ("T_stop,T_close,K",
++    //                        K = 1 when omitted).
++    namespace wvdm {
++    struct Closure { std::vector<int> cells; int from; int to; bool by_rule = false; };
++    std::vector<Closure> schedule;
++    std::vector<int> base_map;
++    std::set<int> active;
++    bool loaded = false;
++    int t_stop = 0, t_close = 0, witnesses = 1;
++    std::map<int, std::vector<std::pair<int,int>>> reports;   // cell -> (robot, tick) of stalls in front of it
++    std::vector<int> last_loc, since;
++    long closures_made = 0, rebuilds = 0;
++    const int MAX_RULE_CELLS = 12;   // the telemetry rule never keeps more cells closed than this
++
++    void load(SharedEnvironment* env)
++    {
++        loaded = true;
++        base_map = env->map;
++        std::cerr << "WVDM planner load t=" << env->system_timestep << " closures_env=" << (std::getenv("WVDM_CLOSURES") ? 1 : 0) << std::endl;
++        if (const char* path = std::getenv("WVDM_CLOSURES"))
++        {
++            std::ifstream in(path);
++            if (!in) { throw std::runtime_error(std::string("WVDM_CLOSURES: cannot open ") + path); }
++            nlohmann::json data = nlohmann::json::parse(in);
++            for (const auto& c : data)
++                schedule.push_back({c.at("cells").get<std::vector<int>>(), c.at("from").get<int>(), c.at("to").get<int>()});
++        }
++        if (const char* rule = std::getenv("WVDM_TELEMETRY_RULE"))
++        {
++            char comma;
++            std::istringstream in(rule);
++            in >> t_stop >> comma >> t_close;
++            if (in >> comma >> witnesses) {} else witnesses = 1;
++            last_loc.assign(env->num_of_agents, -1);
++            since.assign(env->num_of_agents, 0);
++        }
++    }
++
++    void telemetry_rule(SharedEnvironment* env)
++    {
++        if (t_stop <= 0 || (int)env->system_states.size() != env->num_of_agents) return;
++        const int now = env->system_timestep;
++        int pending = 0;
++        std::set<int> occupied_cells;
++        for (const auto& st : env->system_states) occupied_cells.insert(st.location);
++        for (int i = 0; i < env->num_of_agents; i++)
++        {
++            const State& st = env->system_states[i];
++            if (st.location != last_loc[i]) { last_loc[i] = st.location; since[i] = now; continue; }
++            if (now - since[i] < t_stop || env->goal_locations[i].empty()) continue;
++            if (env->goal_locations[i].front().first == st.location) continue;
++            const int step = (st.orientation == 0) ? 1 : (st.orientation == 1) ? env->cols : (st.orientation == 2) ? -1 : -env->cols;
++            const int ahead = st.location + step;
++            if (ahead < 0 || ahead >= (int)base_map.size() || base_map[ahead] == 1) continue;
++            if (st.orientation == 0 && ahead % env->cols == 0) continue;
++            if (st.orientation == 2 && st.location % env->cols == 0) continue;
++            if (occupied_cells.count(ahead) || active.count(ahead)) continue;
++            // telemetry: the robot was told to move forward and did not
++            if (i >= (int)env->staged_actions.size() || env->staged_actions[i].empty() || env->staged_actions[i].front() != Action::FW) continue;
++            if (st.delay.inDelay) continue;            // a reported delay explains the stall
++            since[i] = now;                             // the next report from this robot needs another T_stop
++            auto& seen = reports[ahead];
++            seen.erase(std::remove_if(seen.begin(), seen.end(), [&](const std::pair<int,int>& r){ return now - r.second > 4 * t_stop || r.first == i; }), seen.end());
++            seen.push_back({i, now});
++            if ((int)seen.size() < witnesses) continue;   // closes only after this many different robots stalled in front of the cell
++            if ((int)active.size() + pending >= MAX_RULE_CELLS) continue;
++            pending++;
++            seen.clear();
++            schedule.push_back({{ahead}, now, now + t_close, true});
++            closures_made++;
++        }
++    }
++
++    // Returns true when the set of closed cells changed and the planner's caches must be rebuilt.
++    bool update(SharedEnvironment* env)
++    {
++        if (!loaded) load(env);
++        static int dbg_calls = 0;
++        if (dbg_calls++ % 20 == 0 && std::getenv("WVDM_DEBUG")) std::cerr << "WVDM dbg call " << dbg_calls << " t=" << env->system_timestep << " sched=" << schedule.size() << std::endl;
++        telemetry_rule(env);
++        if (schedule.empty()) return false;
++        std::set<int> now_active;
++        auto collect = [&]{
++            now_active.clear();
++            for (const auto& c : schedule)
++                if (env->system_timestep >= c.from && env->system_timestep < c.to)
++                    for (int cell : c.cells) now_active.insert(cell);
++        };
++        // The planner has no answer when a goal cannot be reached, so closures made by the
++        // telemetry rule are withdrawn, newest first, until the open cells are connected again.
++        auto connected = [&]{
++            int first = -1, open_cells = 0;
++            for (int loc = 0; loc < (int)base_map.size(); loc++)
++                if (base_map[loc] == 0 && !now_active.count(loc)) { open_cells++; if (first < 0) first = loc; }
++            if (first < 0) return false;
++            std::vector<char> seen(base_map.size(), 0);
++            std::deque<int> open{first};
++            seen[first] = 1;
++            int reached = 1;
++            const int cols = env->cols, rows = env->rows;
++            while (!open.empty())
++            {
++                const int loc = open.front(); open.pop_front();
++                const int row = loc / cols, col = loc % cols;
++                const int next[4] = {row > 0 ? loc - cols : -1, row < rows - 1 ? loc + cols : -1, col > 0 ? loc - 1 : -1, col < cols - 1 ? loc + 1 : -1};
++                for (int n : next)
++                    if (n >= 0 && base_map[n] == 0 && !now_active.count(n) && !seen[n]) { seen[n] = 1; reached++; open.push_back(n); }
++            }
++            return reached == open_cells;
++        };
++        collect();
++        for (int k = (int)schedule.size() - 1; k >= 0 && !connected(); k--)
++        {
++            if (schedule[k].by_rule && env->system_timestep < schedule[k].to) { schedule[k].to = env->system_timestep; collect(); }
++        }
++        if (now_active == active) return false;
++        active = now_active;
++        const int cols = env->cols, rows = env->rows;
++        auto adjacent = [&](int loc, std::vector<int>& out){
++            out.clear();
++            const int row = loc / cols, col = loc % cols;
++            if (row > 0 && base_map[loc - cols] == 0) out.push_back(loc - cols);
++            if (row < rows - 1 && base_map[loc + cols] == 0) out.push_back(loc + cols);
++            if (col > 0 && base_map[loc - 1] == 0) out.push_back(loc - 1);
++            if (col < cols - 1 && base_map[loc + 1] == 0) out.push_back(loc + 1);
++        };
++        std::vector<int> around;
++        global_neighbors.assign(base_map.size(), {});
++        wvdm_reverse_neighbors.clear();
++        if (!active.empty()) wvdm_reverse_neighbors.assign(base_map.size(), {});
++        for (int loc = 0; loc < (int)base_map.size(); loc++)
++        {
++            if (base_map[loc] == 1) continue;
++            adjacent(loc, around);
++            // Open cells: move to open cells only (closed cells may not be entered).  Closed cells:
++            // move anywhere, so a robot caught inside a closed run of cells can drive out of it.
++            const bool closed_here = active.count(loc) > 0;
++            for (int next : around) if (closed_here || !active.count(next)) global_neighbors[loc].push_back(next);
++            if (!active.empty())
++            {
++                // cells a robot can arrive from: any neighbour for an open cell, closed neighbours for a closed one
++                for (int prev : around) if (!closed_here || active.count(prev)) wvdm_reverse_neighbors[loc].push_back(prev);
++            }
++        }
++        // a goal inside a closed cell is replaced by the nearest open cell (breadth-first over free cells)
++        wvdm_goal_substitute.clear();
++        for (int cell : active)
++        {
++            std::deque<int> open{cell};
++            std::set<int> seen{cell};
++            while (!open.empty())
++            {
++                int loc = open.front(); open.pop_front();
++                if (!active.count(loc)) { wvdm_goal_substitute[cell] = loc; break; }
++                adjacent(loc, around);
++                for (int next : around) if (seen.insert(next).second) open.push_back(next);
++            }
++        }
++        rebuilds++;
++        std::cerr << "WVDM planner t=" << env->system_timestep << " closed=" << active.size() << " closures_made " << closures_made << " rebuilds " << rebuilds << std::endl;
++        return true;
++    }
++    } // namespace wvdm
++    // -----------------------------------------------------------------------------------------
++
+     void plan(int time_limit, std::vector<std::vector<Action>> & actions,
+                          SharedEnvironment* env, int num_steps){
+         actions.clear();
++        if (env != nullptr && env->num_of_agents > 0 && wvdm::update(env)){
++            // the map changed for the planner: rebuild neighbours, distance tables and guide paths
++            global_heuristictable.clear();
++            new (&trajLNS) TrajLNS(env, global_heuristictable, global_neighbors);
++            trajLNS.init_mem();
++            decided.assign(env->num_of_agents, DCR({-1,DONE::DONE}));
++            require_guide_path.assign(env->num_of_agents, false);
++        }
+         //cout<<"num of steps to plan "<<num_steps<<endl;
+         if (env == nullptr || env->num_of_agents <= 0){
+             return;
+diff --git a/src/Simulator.cpp b/src/Simulator.cpp
+index 6160cd7..2979d95 100644
+--- a/src/Simulator.cpp
++++ b/src/Simulator.cpp
+@@ -3,6 +3,60 @@
+ #include <sstream>
+ #include <stdexcept>
+ using json = nlohmann::ordered_json;
++#include <cstdlib>
++#include <fstream>
++#include <iostream>
++
++// --- WarehouseVisionDM event layer -------------------------------------------------------
++// Hidden events: cells that are physically blocked during [start, end).  The planner is not
++// told.  A robot whose forward move would enter a blocked cell stays where it is, so the
++// event reaches telemetry only as a move that did not happen.  The schedule is read once from
++// the JSON file named by the environment variable WVDM_EVENTS:
++//   [{"cells": [loc, ...], "start": tick, "end": tick}, ...]
++namespace wvdm {
++extern long blocked_moves;
++struct HiddenEvent { std::vector<int> cells; int start; int end; };
++
++const std::vector<HiddenEvent>& hidden_events()
++{
++    static std::vector<HiddenEvent> events;
++    static bool loaded = false;
++    if (!loaded)
++    {
++        loaded = true;
++        const char* path = std::getenv("WVDM_EVENTS");
++        if (path != nullptr)
++        {
++            std::ifstream in(path);
++            if (!in) { throw std::runtime_error(std::string("WVDM_EVENTS: cannot open ") + path); }
++            nlohmann::json data = nlohmann::json::parse(in);
++            for (const auto& e : data)
++            {
++                events.push_back({e.at("cells").get<std::vector<int>>(), e.at("start").get<int>(), e.at("end").get<int>()});
++            }
++        }
++    }
++    return events;
++}
++
++bool blocked(int location, int tick)
++{
++    for (const auto& e : hidden_events())
++    {
++        if (tick >= e.start && tick < e.end)
++        {
++            for (int cell : e.cells) { if (cell == location) return true; }
++        }
++    }
++    return false;
++}
++long blocked_moves = 0;   // forward moves refused by a hidden event
++int step_of(int orientation, int cols)   // the same table as ActionModelWithRotate::moves
++{
++    switch (orientation) { case 0: return 1; case 1: return cols; case 2: return -1; default: return -cols; }
++}
++} // namespace wvdm
++// ------------------------------------------------------------------------------------------
+ 
+ namespace {
+ 
+@@ -176,6 +230,14 @@ vector<State> Simulator::move(int move_time_limit) //move one single 100ms step
+             // cout<<"agent "<<i<<" delayed"<<endl;
+             actions[i] = Action::W;
+         }
++        // WarehouseVisionDM: a forward move into a cell blocked by a hidden event does not happen
++        if (actions[i] == Action::FW && curr_states[i].counter.count == 0 &&
++            wvdm::blocked(curr_states[i].location + wvdm::step_of(curr_states[i].orientation, map.cols), timestep))
++        {
++            actions[i] = Action::W;
++            wvdm::blocked_moves++;
++            if (wvdm::blocked_moves % 50 == 1) std::cerr << "WVDM sim t=" << timestep << " blocked_moves " << wvdm::blocked_moves << std::endl;
++        }
+         record_planned_movements(actions[i], i);
+         // if (actions[i] == Action::FW)
+ 

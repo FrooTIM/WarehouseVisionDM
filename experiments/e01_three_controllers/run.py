@@ -21,7 +21,7 @@ MAP = "random.domain/maps/random-64-64-10.map"
 TICKS = 2000
 EVENTS_PER_EPISODE = 6
 LIMITS = Limits(plan_comm=200, action_move=20, initial_plan=1000, preprocess=5000)
-SEEDS = {"dev": range(0, 8), "test": range(100, 140)}
+SEEDS = {"dev": range(0, 8), "test": range(100, 140), "replication": range(100, 140)}   # replication: same seeds, closure fix of 2026-12-04
 THRESHOLDS = (50, 100, 200, 400, 800)                       # oracle: close events at least this long
 RULES = ((20, 50), (40, 50), (40, 200), (80, 200))           # telemetry rule: (T_stop, T_close)
 PARALLEL = 4

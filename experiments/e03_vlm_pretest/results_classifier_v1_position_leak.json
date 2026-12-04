@@ -1,0 +1,32 @@
+{
+  "train_per_class": 150,
+  "test_per_class": 60,
+  "1frame": {
+    "accuracy_all": 0.9833333333333333,
+    "accuracy_ambiguous": 0.9833333333333333,
+    "accuracy_unambiguous": 0.9833333333333333,
+    "per_class": {
+      "none": 0.95,
+      "decoy": 1.0,
+      "box": 1.0,
+      "person_walking": 1.0,
+      "person_working": 0.9666666666666667,
+      "robot_stuck": 0.9833333333333333
+    }
+  },
+  "3frames": {
+    "accuracy_all": 0.9638888888888889,
+    "accuracy_ambiguous": 0.9444444444444444,
+    "accuracy_unambiguous": 0.9833333333333333,
+    "per_class": {
+      "none": 0.9833333333333333,
+      "decoy": 1.0,
+      "box": 0.9666666666666667,
+      "person_walking": 1.0,
+      "person_working": 0.9166666666666666,
+      "robot_stuck": 0.9166666666666666
+    }
+  },
+  "verdict": "learnable",
+  "three_frames_needed": false
+}

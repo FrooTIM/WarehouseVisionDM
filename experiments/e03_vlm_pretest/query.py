@@ -52,12 +52,18 @@ ACTION_OF_EVENT = {"none": "no_action", "decoy": "no_action", "box": "close", "p
                    "person_working": "close", "robot_stuck": "dispatch_check"}
 
 
-def ask(image: Path, view: str, model: str = MODEL, mode: str = "both") -> dict:
+VIEWS["3separate"] = ("You see three images of the same aisle taken one second apart, in this order: "
+                      "first t-2 s, then t-1 s, then now.")
+
+
+def ask(image, view: str, model: str = MODEL, mode: str = "both") -> dict:
+    """`image` is one path, or a list of paths sent as separate images."""
     question = QUESTION if mode == "both" else QUESTION_EVENT_ONLY
+    images = image if isinstance(image, list) else [image]
     body = {"model": model, "stream": False, "format": "json",
             "options": {"temperature": 0, "seed": 0},
             "messages": [{"role": "user", "content": f"{LEGEND} {VIEWS[view]} {question}",
-                          "images": [base64.b64encode(image.read_bytes()).decode()]}]}
+                          "images": [base64.b64encode(p.read_bytes()).decode() for p in images]}]}
     request = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     started = time.time()
     with urllib.request.urlopen(request, timeout=600) as response:
@@ -82,7 +88,11 @@ def main() -> None:
     rows = []
     for scene in scenes:
         for view in ("1frame", "3frames"):
-            answer = ask(HERE / folder / f"{scene['scene']}_{view}.png", view, model, mode)
+            if folder.endswith("_separate") and view == "3frames":
+                base = HERE / folder.removesuffix("_separate")
+                answer = ask([base / f"{scene['scene']}_frame{t}.png" for t in range(3)], "3separate", model, mode)
+            else:
+                answer = ask(HERE / folder.removesuffix("_separate") / f"{scene['scene']}_{view}.png", view, model, mode)
             rows.append({**scene, "view": view, **answer,
                          "event_correct": answer["event"] == scene["event"],
                          "action_correct": answer["action"] == scene["action"]})

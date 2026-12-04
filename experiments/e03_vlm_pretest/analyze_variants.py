@@ -18,7 +18,15 @@ def checks(rows: list) -> dict:
     overall3, overall1 = count("3frames"), count("1frame")
     verdict = ("continue" if reads >= 7 and gain >= 3 and overall3 >= 12
                else "against" if overall3 <= 8 or reads <= 5 else "unclear")
-    return {"reads_unambiguous_1frame_of_9": reads, "temporal_gain_ambiguous_of_9": gain,
+    # review B7: actions implied by the model's own event label, whatever action it named
+    action_of = {"none": "no_action", "decoy": "no_action", "box": "close", "person_walking": "wait",
+                 "person_working": "close", "robot_stuck": "dispatch_check"}
+    truth = {sc["scene"]: sc for sc in json.loads((HERE / "scenes.json").read_text())}
+    implied = {v: sum(action_of.get(r["event"]) == truth[r["scene"]]["action"] for r in rows if r["view"] == v)
+               for v in ("1frame", "3frames")}
+    return {"implied_action_1frame_of_18": implied["1frame"], "implied_action_3frames_of_18": implied["3frames"],
+            "event_1frame_of_18": sum(r["event_correct"] for r in rows if r["view"] == "1frame"),
+            "reads_unambiguous_1frame_of_9": reads, "temporal_gain_ambiguous_of_9": gain,
             "action_3frames_of_18": overall3, "action_1frame_of_18": overall1,
             "event_3frames_of_18": sum(r["event_correct"] for r in rows if r["view"] == "3frames"),
             "unanswered": sum(r["action"] is None for r in rows), "verdict": verdict}

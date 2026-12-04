@@ -57,7 +57,11 @@ def dataset(split: str, grid: list, aisles: list, rng) -> tuple:
             row = int(aisles[int(rng.integers(len(aisles)))])
             # train and test use different stretches of the aisles
             col = int(rng.integers(12, 28)) if split == "train" else int(rng.integers(30, 44))
-            top, left = min(max(0, row - 4), len(grid) - H), col - 9
+            # the window is placed at a random offset from the event, so that where the event sits in
+            # the frame says nothing about its type (v1 centred the window on the event and the
+            # one-frame model read the type off the position)
+            top = min(max(0, row - 4 + int(rng.integers(-2, 3))), len(grid) - H)
+            left = min(max(0, col - 9 + int(rng.integers(-5, 6))), len(grid[0]) - W)
             frames = [features(draw_frame(grid, top, left, H, W, things)) for things in random_things(event, row, col, rng)]
             x1.append(frames[2])
             x3.append(np.concatenate(frames))

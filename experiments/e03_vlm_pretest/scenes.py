@@ -127,6 +127,8 @@ def build_zoomed(cell: int = 44, h: int = 7, w: int = 11) -> int:
         top, left = min(max(0, row - h // 2), len(grid) - h), col - w // 2
         frames = [draw_frame(grid, top, left, h, w, scene_things(sc["event"], row, col, t, rng), cell) for t in range(3)]
         frames[2].save(out_dir / f"{sc['scene']}_1frame.png")
+        for t, f in enumerate(frames):       # E03b amendment: the three frames as separate images
+            f.save(out_dir / f"{sc['scene']}_frame{t}.png")
         strip = Image.new("RGB", (3 * frames[0].width + 2 * 16, frames[0].height + 28), (255, 255, 255))
         draw = ImageDraw.Draw(strip)
         for t, f in enumerate(frames):

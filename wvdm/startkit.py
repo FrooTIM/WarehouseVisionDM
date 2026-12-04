@@ -28,7 +28,8 @@ class Limits:
 def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed: int | None = None,
                 tag: str = "run", events: list | None = None, closures: list | None = None,
                 telemetry_rule: tuple | None = None, rebuild: str = "full",
-                telemetry_ideal: str | None = None) -> dict:
+                telemetry_ideal: str | None = None, release: bool = False, overrides: dict | None = None,
+                max_load: float | None = None) -> dict:
     """One episode of the unchanged solver.  `problem` is a path under example_problems, e.g.
     'random.domain/random-example_400.json'.  With `delay_seed` the seed of the Start-Kit's own
     delay generator is replaced; nothing else in the problem file changes."""
@@ -36,6 +37,8 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
     config = json.loads(source.read_text())
     if delay_seed is not None:
         config["delayConfig"]["seed"] = delay_seed
+    if overrides:
+        config.update(overrides)      # e.g. per-seed agent and task files
     variant = source.with_name(f"_wvdm_{tag}_{source.name}")   # next to the original: its paths are relative
     output = source.with_name(f"_wvdm_{tag}_out.json")
     variant.write_text(json.dumps(config))
@@ -58,13 +61,25 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
         env["WVDM_REBUILD"] = rebuild            # "partial": keep guide paths that avoid closed cells
     if telemetry_ideal:
         env["WVDM_TELEMETRY_IDEAL"] = telemetry_ideal   # "end" or "fixed,T"; needs events
+    if release:
+        env["WVDM_RELEASE"] = "1"     # a robot whose move was refused drops its committed actions
+    if max_load is not None:
+        # the default planner is anytime: other programs loading the machine change its plans
+        waited = 0
+        while os.getloadavg()[0] > max_load and waited < 3600:
+            time.sleep(10)
+            waited += 10
+    load_before = os.getloadavg()[0]
     started = time.time()
     done = subprocess.run(command, cwd=STARTKIT, capture_output=True, text=True, env=env)
     for path in extra:
         path.unlink()
     seconds = time.time() - started
     if done.returncode != 0 or not output.exists():
-        raise RuntimeError(f"Start-Kit failed ({done.returncode}): {done.stderr[-500:]}")
+        lines = [l for l in done.stderr.splitlines() if "blocked_moves" not in l or "planner" in l]
+        tail_out = [l for l in done.stdout.splitlines() if "error" in l.lower()][-5:]
+        raise RuntimeError(f"Start-Kit failed (return code {done.returncode}); stdout errors: {tail_out}; "
+                           f"stderr: {' | '.join(lines[-8:])}")
     summary = json.loads(output.read_text())
     variant.unlink()
     output.unlink()
@@ -74,7 +89,16 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
             "schedule_errors": summary["numScheduleErrors"], "entry_timeouts": summary["numEntryTimeouts"],
             "blocked_moves": _counter(done.stderr, "blocked_moves"),
             "closures_made": _counter(done.stderr, "closures_made"), "rebuilds": _counter(done.stderr, "rebuilds"),
-            "seconds": round(seconds, 2)}
+            "seconds": round(seconds, 2), "load_before": round(load_before, 1),
+            "load_after": round(os.getloadavg()[0], 1), "provenance": provenance()}
+
+
+def provenance() -> dict:
+    """What produced a result: the event-layer patch and the simulator binary."""
+    import hashlib
+    patch = ROOT / "patches" / "startkit_events.patch"
+    return {"patch_sha256": hashlib.sha256(patch.read_bytes()).hexdigest()[:16] if patch.exists() else None,
+            "binary_sha256": hashlib.sha256(BINARY.read_bytes()).hexdigest()[:16] if BINARY.exists() else None}
 
 
 def _counter(text: str, name: str):

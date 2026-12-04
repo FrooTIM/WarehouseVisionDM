@@ -1,0 +1,33 @@
+{
+  "model": "2-layer CNN, 64 channels, global max pooling, inputs normalised",
+  "train_per_class": 150,
+  "test_per_class": 60,
+  "1frame": {
+    "accuracy_all": 0.7444444444444445,
+    "accuracy_ambiguous": 0.6055555555555555,
+    "accuracy_unambiguous": 0.8833333333333333,
+    "per_class": {
+      "none": 0.65,
+      "decoy": 1.0,
+      "box": 1.0,
+      "person_walking": 0.5333333333333333,
+      "person_working": 0.6,
+      "robot_stuck": 0.6833333333333333
+    }
+  },
+  "3frames": {
+    "accuracy_all": 1.0,
+    "accuracy_ambiguous": 1.0,
+    "accuracy_unambiguous": 1.0,
+    "per_class": {
+      "none": 1.0,
+      "decoy": 1.0,
+      "box": 1.0,
+      "person_walking": 1.0,
+      "person_working": 1.0,
+      "robot_stuck": 1.0
+    }
+  },
+  "verdict": "learnable",
+  "three_frames_needed": true
+}
