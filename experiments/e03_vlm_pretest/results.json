@@ -1,0 +1,108 @@
+{
+  "model": "qwen2.5vl:7b",
+  "unanswered": 0,
+  "1frame": {
+    "action_all": [
+      4,
+      18
+    ],
+    "event_all": [
+      7,
+      18
+    ],
+    "action_unambiguous": [
+      4,
+      9
+    ],
+    "action_ambiguous": [
+      0,
+      9
+    ],
+    "event_unambiguous": [
+      6,
+      9
+    ],
+    "event_ambiguous": [
+      1,
+      9
+    ]
+  },
+  "3frames": {
+    "action_all": [
+      4,
+      18
+    ],
+    "event_all": [
+      6,
+      18
+    ],
+    "action_unambiguous": [
+      4,
+      9
+    ],
+    "action_ambiguous": [
+      0,
+      9
+    ],
+    "event_unambiguous": [
+      6,
+      9
+    ],
+    "event_ambiguous": [
+      0,
+      9
+    ]
+  },
+  "answers_by_true_event": {
+    "1frame": {
+      "none": {
+        "none -> no_action": 3
+      },
+      "decoy": {
+        "none -> no_action": 1,
+        "box -> dispatch_check": 2
+      },
+      "box": {
+        "box -> dispatch_check": 3
+      },
+      "person_walking": {
+        "box -> dispatch_check": 3
+      },
+      "person_working": {
+        "box -> dispatch_check": 2,
+        "person_working -> dispatch_check": 1
+      },
+      "robot_stuck": {
+        "none -> no_action": 3
+      }
+    },
+    "3frames": {
+      "none": {
+        "none -> no_action": 3
+      },
+      "decoy": {
+        "box -> dispatch_check": 2,
+        "none -> no_action": 1
+      },
+      "box": {
+        "box -> dispatch_check": 3
+      },
+      "person_walking": {
+        "box -> dispatch_check": 3
+      },
+      "person_working": {
+        "box -> dispatch_check": 3
+      },
+      "robot_stuck": {
+        "none -> no_action": 3
+      }
+    }
+  },
+  "checks": {
+    "reads_scene_7_of_9": false,
+    "temporal_gain_at_least_3_of_9": false,
+    "three_frame_action_at_least_12_of_18": false,
+    "one_frame_within_1_of_three_frames": true
+  },
+  "verdict": "against"
+}

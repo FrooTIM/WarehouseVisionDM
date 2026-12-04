@@ -20,11 +20,15 @@ def main() -> None:
                      "action_ambiguous": count(view, "action_correct", True),
                      "event_unambiguous": count(view, "event_correct", False),
                      "event_ambiguous": count(view, "event_correct", True)}
+    # in answers.json "event" and "action" hold the model's answers; the true labels are in scenes.json
+    truth = {sc["scene"]: sc for sc in json.loads((HERE / "scenes.json").read_text())}
     confusion = {}
     for r in rows:
-        confusion.setdefault(r["view"], {}).setdefault(r["event"], {}).setdefault(str(r["action"]), 0)
-        confusion[r["view"]][r["event"]][str(r["action"])] += 1
-    out["actions_by_true_event"] = confusion
+        true_event = truth[r["scene"]]["event"]
+        cell = confusion.setdefault(r["view"], {}).setdefault(true_event, {})
+        key = f"{r['event']} -> {r['action']}"
+        cell[key] = cell.get(key, 0) + 1
+    out["answers_by_true_event"] = confusion
     reads = out["1frame"]["action_unambiguous"][0]
     gain = out["3frames"]["action_ambiguous"][0] - out["1frame"]["action_ambiguous"][0]
     overall3 = out["3frames"]["action_all"][0]
