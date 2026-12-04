@@ -27,7 +27,8 @@ class Limits:
 
 def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed: int | None = None,
                 tag: str = "run", events: list | None = None, closures: list | None = None,
-                telemetry_rule: tuple | None = None) -> dict:
+                telemetry_rule: tuple | None = None, rebuild: str = "full",
+                telemetry_ideal: str | None = None) -> dict:
     """One episode of the unchanged solver.  `problem` is a path under example_problems, e.g.
     'random.domain/random-example_400.json'.  With `delay_seed` the seed of the Start-Kit's own
     delay generator is replaced; nothing else in the problem file changes."""
@@ -53,6 +54,10 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
             extra.append(path)
     if telemetry_rule:
         env["WVDM_TELEMETRY_RULE"] = ",".join(str(x) for x in telemetry_rule)
+    if rebuild != "full":
+        env["WVDM_REBUILD"] = rebuild            # "partial": keep guide paths that avoid closed cells
+    if telemetry_ideal:
+        env["WVDM_TELEMETRY_IDEAL"] = telemetry_ideal   # "end" or "fixed,T"; needs events
     started = time.time()
     done = subprocess.run(command, cwd=STARTKIT, capture_output=True, text=True, env=env)
     for path in extra:

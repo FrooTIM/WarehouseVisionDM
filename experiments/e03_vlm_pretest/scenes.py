@@ -37,7 +37,8 @@ def free_aisle_rows(grid: list) -> list:
     return [r for r in rows if r - 1 in rows and r + 1 in rows]   # inner rows, so the second robot also drives in the aisle
 
 
-def draw_frame(grid: list, top: int, left: int, h: int, w: int, things: list) -> Image.Image:
+def draw_frame(grid: list, top: int, left: int, h: int, w: int, things: list, cell: int = CELL) -> Image.Image:
+    CELL = cell   # noqa: N806  (local size; 22 px in E03, 44 px for the zoomed variant of E03b)
     img = Image.new("RGB", (w * CELL, h * CELL), COLORS["floor"])
     d = ImageDraw.Draw(img)
     for r in range(h):
@@ -52,18 +53,19 @@ def draw_frame(grid: list, top: int, left: int, h: int, w: int, things: list) ->
                 d.rectangle(box, outline=COLORS["aisle_line"])
     for kind, r, c in things:
         x, y = (c - left) * CELL, (r - top) * CELL
+        k = CELL / 22.0   # scale the icon offsets with the cell size
         if not (0 <= r - top < h and 0 <= c - left < w):
             continue
         if kind == "robot":
-            d.ellipse([x + 3, y + 3, x + CELL - 4, y + CELL - 4], fill=COLORS["robot"])
+            d.ellipse([x + 3 * k, y + 3 * k, x + CELL - 4 * k, y + CELL - 4 * k], fill=COLORS["robot"])
         elif kind == "box":
-            d.rectangle([x + 4, y + 4, x + CELL - 5, y + CELL - 5], fill=COLORS["box"])
-            d.line([x + 4, y + 4, x + CELL - 5, y + CELL - 5], fill=(80, 40, 10), width=2)
+            d.rectangle([x + 4 * k, y + 4 * k, x + CELL - 5 * k, y + CELL - 5 * k], fill=COLORS["box"])
+            d.line([x + 4 * k, y + 4 * k, x + CELL - 5 * k, y + CELL - 5 * k], fill=(80, 40, 10), width=max(2, int(2 * k)))
         elif kind == "person":
-            d.ellipse([x + 7, y + 2, x + CELL - 8, y + 9], fill=COLORS["person"])
-            d.rectangle([x + 6, y + 10, x + CELL - 7, y + CELL - 3], fill=COLORS["person"])
+            d.ellipse([x + 7 * k, y + 2 * k, x + CELL - 8 * k, y + 9 * k], fill=COLORS["person"])
+            d.rectangle([x + 6 * k, y + 10 * k, x + CELL - 7 * k, y + CELL - 3 * k], fill=COLORS["person"])
         elif kind == "shadow":
-            d.ellipse([x - 4, y + 2, x + CELL + 4, y + CELL - 2], fill=COLORS["shadow"])
+            d.ellipse([x - 4 * k, y + 2 * k, x + CELL + 4 * k, y + CELL - 2 * k], fill=COLORS["shadow"])
     return img
 
 
@@ -112,5 +114,31 @@ def build() -> list:
     return scenes
 
 
+def build_zoomed(cell: int = 44, h: int = 7, w: int = 11) -> int:
+    """E03b: the same 18 scenes (same places, same objects), in a smaller window centred on the
+    event and drawn twice as large."""
+    grid = read_map()
+    out_dir = HERE / "scenes_zoomed"
+    out_dir.mkdir(exist_ok=True)
+    rng = np.random.default_rng(0)   # unused by scene_things; kept for the signature
+    scenes = json.loads((HERE / "scenes.json").read_text())
+    for sc in scenes:
+        row, col = sc["row"], sc["col"]
+        top, left = min(max(0, row - h // 2), len(grid) - h), col - w // 2
+        frames = [draw_frame(grid, top, left, h, w, scene_things(sc["event"], row, col, t, rng), cell) for t in range(3)]
+        frames[2].save(out_dir / f"{sc['scene']}_1frame.png")
+        strip = Image.new("RGB", (3 * frames[0].width + 2 * 16, frames[0].height + 28), (255, 255, 255))
+        draw = ImageDraw.Draw(strip)
+        for t, f in enumerate(frames):
+            strip.paste(f, (t * (f.width + 16), 28))
+            draw.text((t * (f.width + 16) + 4, 6), ("t-2 s", "t-1 s", "t (now)")[t], fill=(0, 0, 0))
+        strip.save(out_dir / f"{sc['scene']}_3frames.png")
+    return len(scenes)
+
+
 if __name__ == "__main__":
-    print(len(build()), "scenes")
+    import sys
+    if len(sys.argv) > 1 and sys.argv[1] == "zoomed":
+        print(build_zoomed(), "zoomed scenes")
+    else:
+        print(len(build()), "scenes")

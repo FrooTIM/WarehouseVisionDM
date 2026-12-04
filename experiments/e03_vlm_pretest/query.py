@@ -40,10 +40,23 @@ QUESTION = (
 )
 
 
-def ask(image: Path, view: str) -> dict:
-    body = {"model": MODEL, "stream": False, "format": "json",
+QUESTION_EVENT_ONLY = (
+    "Decide which event is in the aisle. Choose exactly one: "
+    "none (nothing unusual), decoy (only a shadow or a harmless mark), box (an object fallen on the floor), "
+    "person_walking (a person passing through the aisle), person_working (a person staying in one place), "
+    "robot_stuck (a robot that does not move while other robots move). "
+    'Answer only with JSON: {"event": "..."}'
+)
+# E03b: in the event-only mode the action is not asked; it follows from the event by this table
+ACTION_OF_EVENT = {"none": "no_action", "decoy": "no_action", "box": "close", "person_walking": "wait",
+                   "person_working": "close", "robot_stuck": "dispatch_check"}
+
+
+def ask(image: Path, view: str, model: str = MODEL, mode: str = "both") -> dict:
+    question = QUESTION if mode == "both" else QUESTION_EVENT_ONLY
+    body = {"model": model, "stream": False, "format": "json",
             "options": {"temperature": 0, "seed": 0},
-            "messages": [{"role": "user", "content": f"{LEGEND} {VIEWS[view]} {QUESTION}",
+            "messages": [{"role": "user", "content": f"{LEGEND} {VIEWS[view]} {question}",
                           "images": [base64.b64encode(image.read_bytes()).decode()]}]}
     request = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     started = time.time()
@@ -54,21 +67,28 @@ def ask(image: Path, view: str) -> dict:
     except json.JSONDecodeError:
         parsed = {}
     event, action = parsed.get("event"), parsed.get("action")
+    if mode == "event_only":
+        action = ACTION_OF_EVENT.get(event)
     return {"raw": reply, "event": event if event in EVENTS else None,
             "action": action if action in ACTIONS else None, "seconds": round(time.time() - started, 1)}
 
 
 def main() -> None:
+    """Without arguments: E03 as registered (answers.json).  With MODEL SCENES MODE: one E03b
+    condition, written to answers_<model>_<scenes>_<mode>.json."""
+    import sys
+    model, folder, mode = (sys.argv[1], sys.argv[2], sys.argv[3]) if len(sys.argv) == 4 else (MODEL, "scenes", "both")
     scenes = json.loads((HERE / "scenes.json").read_text())
     rows = []
     for scene in scenes:
         for view in ("1frame", "3frames"):
-            answer = ask(HERE / "scenes" / f"{scene['scene']}_{view}.png", view)
+            answer = ask(HERE / folder / f"{scene['scene']}_{view}.png", view, model, mode)
             rows.append({**scene, "view": view, **answer,
                          "event_correct": answer["event"] == scene["event"],
                          "action_correct": answer["action"] == scene["action"]})
             print(scene["scene"], view, answer["event"], answer["action"], answer["seconds"], flush=True)
-    (HERE / "answers.json").write_text(json.dumps({"model": MODEL, "rows": rows}, indent=2) + "\n")
+    name = "answers.json" if len(sys.argv) != 4 else f"answers_{model.replace(':', '-')}_{folder}_{mode}.json"
+    (HERE / name).write_text(json.dumps({"model": model, "scenes": folder, "mode": mode, "rows": rows}, indent=2) + "\n")
 
 
 if __name__ == "__main__":
