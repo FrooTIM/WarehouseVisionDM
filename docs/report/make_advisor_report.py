@@ -225,14 +225,14 @@ def build(out: Path) -> None:
         "So far we only have schematic frames, no realistic render.",
     ])
 
-    s += [P("Next steps", h2), table([
+    s += [KeepTogether([P("Next steps", h2), table([
         ["When", "What"],
         ["by 6 Dec", "E04 results; the second off-the-shelf model"],
         ["7–9 Dec", "strategies besides closing (reroute tasks, cap a zone, send a check) and where the event type changes the best one"],
         ["9–12 Dec", "realistic render (textures, light, occlusion) and a perception model trained on it"],
         ["12–15 Dec", "decisive experiment on one map: our model against detect-then-replan at the same camera budget; paper draft in the HALO structure"],
         ["now", "request GPU hours from the computing centre"],
-    ], [24, 146]), Spacer(1, 6)]
+    ], [24, 146])]), Spacer(1, 6)]
 
     s += [KeepTogether([P("Questions", h2)] + bullets([
         "Is it fine to put the main table on LoRR maps and tasks, with our events as an extension of the benchmark?",
