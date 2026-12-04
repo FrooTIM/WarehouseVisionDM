@@ -1,0 +1,70 @@
+{
+  "split": "test",
+  "episodes": 280,
+  "failed_episodes": {},
+  "paired_episodes": 40,
+  "retained_mean": {
+    "close_no_event": 97.2182722536048,
+    "detect_standard": 92.2078511445632,
+    "oracle": 91.57665900635405,
+    "rebuild_only": 98.52976162682077,
+    "telemetry_only": 87.50701330549262,
+    "telemetry_rule": 86.35202131101346
+  },
+  "loss_of_telemetry_only_points": [
+    12.492986694507389,
+    9.65556103501709,
+    15.337384317145581
+  ],
+  "oracle_headroom_points": [
+    4.06964570086144,
+    2.049759600783988,
+    6.1847775546056125
+  ],
+  "detect_standard_gain_points": [
+    4.7008378390705925,
+    2.518320357549051,
+    7.009778345964363
+  ],
+  "oracle_minus_detect_standard_points": [
+    -0.631192138209153,
+    -2.6655488451242664,
+    1.3608461237265073
+  ],
+  "detect_standard_share_of_headroom": [
+    1.1550975648999482,
+    0.7224001294471692,
+    1.9406774213898224
+  ],
+  "cost_of_closing_without_event_points": [
+    2.7817277463952106,
+    1.6786767115621821,
+    3.907415043504562
+  ],
+  "cost_of_rebuilding_only_points": [
+    1.4702383731792223,
+    0.40759107462606525,
+    2.511476943943811
+  ],
+  "detect_standard_worse_than_nothing_episodes": 11,
+  "oracle_worse_than_nothing_episodes": 12,
+  "telemetry_rule_gain_points": [
+    -1.1549919944791438,
+    -3.0176347142103648,
+    0.6680873450667593
+  ],
+  "telemetry_rule_share_of_headroom": [
+    -0.283806522576317,
+    -1.2844416926629347,
+    0.12890899074277015
+  ],
+  "telemetry_rule_closures_per_episode": 19.75,
+  "best_telemetry_share_of_headroom": 0.0,
+  "hypotheses": {
+    "H1_loss_at_least_2_points": true,
+    "H2_headroom_at_least_1.5_points": true,
+    "H2_strong_headroom_at_least_3_points": true,
+    "H3_telemetry_recovers_less_than_80_percent": true,
+    "H4_verdict": "against"
+  }
+}
