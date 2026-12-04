@@ -1,0 +1,146 @@
+[
+  {
+    "scene": "none_0",
+    "event": "none",
+    "action": "no_action",
+    "row": 5,
+    "col": 25,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "none_1",
+    "event": "none",
+    "action": "no_action",
+    "row": 5,
+    "col": 36,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "none_2",
+    "event": "none",
+    "action": "no_action",
+    "row": 28,
+    "col": 22,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "decoy_0",
+    "event": "decoy",
+    "action": "no_action",
+    "row": 28,
+    "col": 22,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "decoy_1",
+    "event": "decoy",
+    "action": "no_action",
+    "row": 4,
+    "col": 25,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "decoy_2",
+    "event": "decoy",
+    "action": "no_action",
+    "row": 4,
+    "col": 36,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "box_0",
+    "event": "box",
+    "action": "close",
+    "row": 27,
+    "col": 37,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "box_1",
+    "event": "box",
+    "action": "close",
+    "row": 27,
+    "col": 28,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "box_2",
+    "event": "box",
+    "action": "close",
+    "row": 28,
+    "col": 39,
+    "ambiguous_in_one_frame": false
+  },
+  {
+    "scene": "person_walking_0",
+    "event": "person_walking",
+    "action": "wait",
+    "row": 28,
+    "col": 19,
+    "ambiguous_in_one_frame": true
+  },
+  {
+    "scene": "person_walking_1",
+    "event": "person_walking",
+    "action": "wait",
+    "row": 4,
+    "col": 28,
+    "ambiguous_in_one_frame": true
+  },
+  {
+    "scene": "person_walking_2",
+    "event": "person_walking",
+    "action": "wait",
+    "row": 28,
+    "col": 33,
+    "ambiguous_in_one_frame": true
+  },
+  {
+    "scene": "person_working_0",
+    "event": "person_working",
+    "action": "close",
+    "row": 28,
+    "col": 24,
+    "ambiguous_in_one_frame": true
+  },
+  {
+    "scene": "person_working_1",
+    "event": "person_working",
+    "action": "close",
+    "row": 28,
+    "col": 28,
+    "ambiguous_in_one_frame": true
+  },
+  {
+    "scene": "person_working_2",
+    "event": "person_working",
+    "action": "close",
+    "row": 27,
+    "col": 38,
+    "ambiguous_in_one_frame": true
+  },
+  {
+    "scene": "robot_stuck_0",
+    "event": "robot_stuck",
+    "action": "dispatch_check",
+    "row": 4,
+    "col": 24,
+    "ambiguous_in_one_frame": true
+  },
+  {
+    "scene": "robot_stuck_1",
+    "event": "robot_stuck",
+    "action": "dispatch_check",
+    "row": 27,
+    "col": 39,
+    "ambiguous_in_one_frame": true
+  },
+  {
+    "scene": "robot_stuck_2",
+    "event": "robot_stuck",
+    "action": "dispatch_check",
+    "row": 28,
+    "col": 18,
+    "ambiguous_in_one_frame": true
+  }
+]

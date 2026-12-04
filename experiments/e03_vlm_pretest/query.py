@@ -1,0 +1,75 @@
+"""E03: an off-the-shelf vision-language model, without training, reads each scene as one frame
+and as three frames and names the event and the action.  Protocol: REGISTRATION.md.
+
+Needs a local Ollama server with the model pulled (ollama pull qwen2.5vl:7b).
+Run from the repository root:  .venv/bin/python -m experiments.e03_vlm_pretest.query
+"""
+from __future__ import annotations
+
+import base64
+import json
+import time
+import urllib.request
+from pathlib import Path
+
+HERE = Path(__file__).parent
+MODEL = "qwen2.5vl:7b"
+URL = "http://localhost:11434/api/chat"
+EVENTS = ["none", "decoy", "box", "person_walking", "person_working", "robot_stuck"]
+ACTIONS = ["no_action", "wait", "close", "dispatch_check"]
+
+LEGEND = (
+    "This is a top-down schematic view of one aisle in a robot warehouse. "
+    "Dark gray blocks are walls and racks, brown cells are shelf positions, the light grid is the floor. "
+    "Blue circles are robots. A red figure is a person. A brown square with a diagonal line is a box lying on the floor. "
+    "A gray oval is a shadow on the floor, not an object."
+)
+VIEWS = {
+    "1frame": "You see one frame taken now.",
+    "3frames": "You see three frames of the same aisle taken one second apart, from left to right: t-2 s, t-1 s and now.",
+}
+QUESTION = (
+    "First decide which event is in the aisle. Choose exactly one: "
+    "none (nothing unusual), decoy (only a shadow or a harmless mark), box (an object fallen on the floor), "
+    "person_walking (a person passing through the aisle), person_working (a person staying in one place), "
+    "robot_stuck (a robot that does not move while other robots move). "
+    "Then choose what the fleet controller should do. Choose exactly one: "
+    "no_action (nothing to do), wait (the aisle will clear by itself soon), "
+    "close (close this aisle segment to robots for a long time), dispatch_check (send a staff member to check a robot). "
+    'Answer only with JSON: {"event": "...", "action": "..."}'
+)
+
+
+def ask(image: Path, view: str) -> dict:
+    body = {"model": MODEL, "stream": False, "format": "json",
+            "options": {"temperature": 0, "seed": 0},
+            "messages": [{"role": "user", "content": f"{LEGEND} {VIEWS[view]} {QUESTION}",
+                          "images": [base64.b64encode(image.read_bytes()).decode()]}]}
+    request = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    started = time.time()
+    with urllib.request.urlopen(request, timeout=600) as response:
+        reply = json.loads(response.read())["message"]["content"]
+    try:
+        parsed = json.loads(reply)
+    except json.JSONDecodeError:
+        parsed = {}
+    event, action = parsed.get("event"), parsed.get("action")
+    return {"raw": reply, "event": event if event in EVENTS else None,
+            "action": action if action in ACTIONS else None, "seconds": round(time.time() - started, 1)}
+
+
+def main() -> None:
+    scenes = json.loads((HERE / "scenes.json").read_text())
+    rows = []
+    for scene in scenes:
+        for view in ("1frame", "3frames"):
+            answer = ask(HERE / "scenes" / f"{scene['scene']}_{view}.png", view)
+            rows.append({**scene, "view": view, **answer,
+                         "event_correct": answer["event"] == scene["event"],
+                         "action_correct": answer["action"] == scene["action"]})
+            print(scene["scene"], view, answer["event"], answer["action"], answer["seconds"], flush=True)
+    (HERE / "answers.json").write_text(json.dumps({"model": MODEL, "rows": rows}, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
