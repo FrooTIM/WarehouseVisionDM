@@ -52,23 +52,25 @@ index 84bb171..e84ed6c 100644
  void init_heuristic(HeuristicTable& ht, SharedEnvironment* env, int goal_location);
  
 diff --git a/default_planner/planner.cpp b/default_planner/planner.cpp
-index 6797dc7..7a72295 100644
+index 6797dc7..abe5796 100644
 --- a/default_planner/planner.cpp
 +++ b/default_planner/planner.cpp
-@@ -22,6 +22,12 @@
+@@ -22,6 +22,14 @@
  #include "const.h"
  #include <chrono>
  #include <iostream>
 +#include <cstdlib>
 +#include <fstream>
 +#include <set>
++#include <map>
++#include <algorithm>
 +#include <deque>
 +#include <sstream>
 +#include "nlohmann/json.hpp"
  
  
  namespace DefaultPlanner{
-@@ -111,7 +117,7 @@ namespace DefaultPlanner{
+@@ -111,7 +119,7 @@ namespace DefaultPlanner{
              if (std::chrono::steady_clock::now() < flow_end_time){
                  for (int j = 0; j < env->goal_locations[i].size(); j++)
                  {
@@ -77,7 +79,7 @@ index 6797dc7..7a72295 100644
                      if (trajLNS.heuristics.find(goal_loc) == trajLNS.heuristics.end() ||
                          trajLNS.heuristics[goal_loc].empty()){
                          init_heuristic(trajLNS.heuristics[goal_loc], env, goal_loc);
-@@ -125,7 +131,7 @@ namespace DefaultPlanner{
+@@ -125,7 +133,7 @@ namespace DefaultPlanner{
                  local_priority[i] = p_copy[i];
              }
              else{
@@ -86,7 +88,7 @@ index 6797dc7..7a72295 100644
              }
  
              // detect guide-path mismatch (goal changed or no guide path)
-@@ -199,7 +205,7 @@ namespace DefaultPlanner{
+@@ -199,7 +207,7 @@ namespace DefaultPlanner{
                  local_priority[i] = p_copy[i];
              }
              else{
@@ -95,7 +97,7 @@ index 6797dc7..7a72295 100644
                  local_priority[i] = local_priority[i] + 1;
              }
  
-@@ -340,9 +346,172 @@ namespace DefaultPlanner{
+@@ -340,9 +348,191 @@ namespace DefaultPlanner{
       * Finally, it computes the actions for the agents using PIBT that follows the guide path heuristics and returns the actions.
       * Note that the default planner ignores the turning action costs, and post-processes turning actions as additional delays on top of original plan.
       */
@@ -106,14 +108,18 @@ index 6797dc7..7a72295 100644
 +    //   WVDM_TELEMETRY_RULE  "T_stop,T_close": telemetry-only rule.  A robot whose next staged
 +    //                        action is a forward move, that has not left its cell for T_stop
 +    //                        ticks while the cell in front of it is free of obstacles and
-+    //                        robots, gets that cell closed for T_close ticks.
++    //                        robots, and is not in a reported delay, files a report against
++    //                        that cell; the cell is closed for T_close ticks once K different
++    //                        robots reported it within 4 T_stop ticks ("T_stop,T_close,K",
++    //                        K = 1 when omitted).
 +    namespace wvdm {
 +    struct Closure { std::vector<int> cells; int from; int to; bool by_rule = false; };
 +    std::vector<Closure> schedule;
 +    std::vector<int> base_map;
 +    std::set<int> active;
 +    bool loaded = false;
-+    int t_stop = 0, t_close = 0;
++    int t_stop = 0, t_close = 0, witnesses = 1;
++    std::map<int, std::vector<std::pair<int,int>>> reports;   // cell -> (robot, tick) of stalls in front of it
 +    std::vector<int> last_loc, since;
 +    long closures_made = 0, rebuilds = 0;
 +    const int MAX_RULE_CELLS = 12;   // the telemetry rule never keeps more cells closed than this
@@ -134,7 +140,9 @@ index 6797dc7..7a72295 100644
 +        if (const char* rule = std::getenv("WVDM_TELEMETRY_RULE"))
 +        {
 +            char comma;
-+            std::istringstream(rule) >> t_stop >> comma >> t_close;
++            std::istringstream in(rule);
++            in >> t_stop >> comma >> t_close;
++            if (in >> comma >> witnesses) {} else witnesses = 1;
 +            last_loc.assign(env->num_of_agents, -1);
 +            since.assign(env->num_of_agents, 0);
 +        }
@@ -161,11 +169,17 @@ index 6797dc7..7a72295 100644
 +            if (occupied_cells.count(ahead) || active.count(ahead)) continue;
 +            // telemetry: the robot was told to move forward and did not
 +            if (i >= (int)env->staged_actions.size() || env->staged_actions[i].empty() || env->staged_actions[i].front() != Action::FW) continue;
++            if (st.delay.inDelay) continue;            // a reported delay explains the stall
++            since[i] = now;                             // the next report from this robot needs another T_stop
++            auto& seen = reports[ahead];
++            seen.erase(std::remove_if(seen.begin(), seen.end(), [&](const std::pair<int,int>& r){ return now - r.second > 4 * t_stop || r.first == i; }), seen.end());
++            seen.push_back({i, now});
++            if ((int)seen.size() < witnesses) continue;   // closes only after this many different robots stalled in front of the cell
 +            if ((int)active.size() + pending >= MAX_RULE_CELLS) continue;
 +            pending++;
++            seen.clear();
 +            schedule.push_back({{ahead}, now, now + t_close, true});
 +            closures_made++;
-+            since[i] = now;
 +        }
 +    }
 +
@@ -230,8 +244,15 @@ index 6797dc7..7a72295 100644
 +        {
 +            if (base_map[loc] == 1) continue;
 +            adjacent(loc, around);
-+            for (int next : around) if (!active.count(next)) global_neighbors[loc].push_back(next);   // may leave, may not enter
-+            if (!active.empty() && !active.count(loc)) wvdm_reverse_neighbors[loc] = around;
++            // Open cells: move to open cells only (closed cells may not be entered).  Closed cells:
++            // move anywhere, so a robot caught inside a closed run of cells can drive out of it.
++            const bool closed_here = active.count(loc) > 0;
++            for (int next : around) if (closed_here || !active.count(next)) global_neighbors[loc].push_back(next);
++            if (!active.empty())
++            {
++                // cells a robot can arrive from: any neighbour for an open cell, closed neighbours for a closed one
++                for (int prev : around) if (!closed_here || active.count(prev)) wvdm_reverse_neighbors[loc].push_back(prev);
++            }
 +        }
 +        // a goal inside a closed cell is replaced by the nearest open cell (breadth-first over free cells)
 +        wvdm_goal_substitute.clear();

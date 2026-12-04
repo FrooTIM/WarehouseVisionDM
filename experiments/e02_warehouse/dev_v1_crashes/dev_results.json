@@ -1,0 +1,40 @@
+{
+  "split": "dev",
+  "episodes": 104,
+  "failed_episodes": {
+    "oracle_50": 2,
+    "oracle_100": 1,
+    "detect_standard": 1
+  },
+  "retained_mean": {
+    "detect_standard": 92.59567990940741,
+    "oracle_100": 99.67876837495933,
+    "oracle_200": 94.24149376358217,
+    "oracle_400": 92.16231786611706,
+    "oracle_50": 95.08405585753324,
+    "oracle_800": 94.8048146633361,
+    "rule_20_200_2": 84.11345479654327,
+    "rule_40_200_1": 85.04053927717055,
+    "rule_40_200_2": 90.12822282713817,
+    "rule_40_50_2": 90.51429381352516,
+    "rule_80_200_2": 92.03040090009006,
+    "telemetry_only": 91.6392530747822
+  },
+  "rule_closures_per_episode": {
+    "rule_20_200_2": 91.875,
+    "rule_40_200_1": 115.25,
+    "rule_40_200_2": 17.625,
+    "rule_40_50_2": 26.125,
+    "rule_80_200_2": 3.875
+  },
+  "selected": {
+    "oracle_threshold": 100,
+    "oracle_arm_on_dev": "oracle_100",
+    "telemetry_rule": [
+      80,
+      200,
+      2
+    ],
+    "telemetry_rule_arm_on_dev": "rule_80_200_2"
+  }
+}

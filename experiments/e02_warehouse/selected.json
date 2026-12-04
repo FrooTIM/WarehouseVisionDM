@@ -1,0 +1,10 @@
+{
+  "oracle_threshold": 800,
+  "oracle_arm_on_dev": "oracle_800",
+  "telemetry_rule": [
+    40,
+    200,
+    2
+  ],
+  "telemetry_rule_arm_on_dev": "rule_40_200_2"
+}

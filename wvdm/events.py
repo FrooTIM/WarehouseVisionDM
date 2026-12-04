@@ -9,7 +9,8 @@ from .startkit import PROBLEMS
 
 
 def read_map(map_file: str) -> tuple:
-    """Rows of the map as strings and its width.  '.' is a free cell."""
+    """Rows of the map as strings and its width.  '@' and 'T' are obstacles; every other
+    character ('.', and 'E', 'S' on the LoRR warehouse maps) is a free cell, as in the Start-Kit."""
     lines = (PROBLEMS / map_file).read_text().splitlines()
     rows = lines[lines.index("map") + 1:]
     return rows, len(rows[0])
@@ -17,7 +18,7 @@ def read_map(map_file: str) -> tuple:
 
 def connected_without(rows: list, cols: int, closed: set) -> bool:
     """True when the free cells outside `closed` are one connected region."""
-    free = {r * cols + c for r, line in enumerate(rows) for c, ch in enumerate(line) if ch == "." } - closed
+    free = {r * cols + c for r, line in enumerate(rows) for c, ch in enumerate(line) if ch not in "@T"} - closed
     if not free:
         return False
     start = next(iter(free))
@@ -49,7 +50,7 @@ def sample_events(map_file: str, seed: int, count: int, ticks: int, length: int 
         c = int(rng.integers(margin, cols - margin))
         dr, dc = ((0, 1), (1, 0))[int(rng.integers(2))]
         cells = [(r + k * dr) * cols + (c + k * dc) for k in range(length)]
-        if any(rows[x // cols][x % cols] != "." for x in cells):
+        if any(rows[x // cols][x % cols] in "@T" for x in cells):
             continue
         low, high = short if rng.random() < 0.5 else long
         duration = int(rng.integers(low, high + 1))

@@ -52,7 +52,7 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
             env[name] = str(path)
             extra.append(path)
     if telemetry_rule:
-        env["WVDM_TELEMETRY_RULE"] = f"{telemetry_rule[0]},{telemetry_rule[1]}"
+        env["WVDM_TELEMETRY_RULE"] = ",".join(str(x) for x in telemetry_rule)
     started = time.time()
     done = subprocess.run(command, cwd=STARTKIT, capture_output=True, text=True, env=env)
     for path in extra:
