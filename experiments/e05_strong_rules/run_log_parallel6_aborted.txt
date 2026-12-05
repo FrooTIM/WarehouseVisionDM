@@ -1,0 +1,11 @@
+main: 1740 episodes to run (0 already done), 6 in parallel
+  10/1740 done, 0 failed, ~124 min left
+  20/1740 done, 0 failed, ~124 min left
+  30/1740 done, 0 failed, ~103 min left
+  40/1740 done, 0 failed, ~107 min left
+  50/1740 done, 0 failed, ~109 min left
+  60/1740 done, 0 failed, ~101 min left
+  70/1740 done, 0 failed, ~103 min left
+  80/1740 done, 0 failed, ~104 min left
+  90/1740 done, 0 failed, ~99 min left
+  100/1740 done, 0 failed, ~100 min left

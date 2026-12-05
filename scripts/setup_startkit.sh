@@ -22,6 +22,11 @@ if [ "$(uname)" = "Darwin" ]; then
   SDK="$(xcrun --show-sdk-path)"
   FLAGS="-nostdinc++ -isystem $SDK/usr/include/c++/v1"
 fi
-cmake -S "$DEST" -B "$DEST/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="$FLAGS"
-make -C "$DEST/build" -j"$(getconf _NPROCESSORS_ONLN)" lifelong
-echo "built $DEST/build/lifelong"
+EXTRA=()
+case "$(uname)" in
+  # MSYS2 ships both static and shared Boost; the Start-Kit defines BOOST_LOG_DYN_LINK.
+  MINGW*|MSYS*) EXTRA=(-DBoost_USE_STATIC_LIBS=OFF) ;;
+esac
+cmake -S "$DEST" -B "$DEST/build" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="$FLAGS" ${EXTRA[@]+"${EXTRA[@]}"}
+cmake --build "$DEST/build" --target lifelong -j"$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc)"
+echo "built $(ls "$DEST"/build/lifelong* | head -1)"

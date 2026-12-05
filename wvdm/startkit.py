@@ -11,8 +11,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STARTKIT = ROOT / "external" / "Start-Kit"
-BINARY = STARTKIT / "build" / "lifelong"
+BINARY = STARTKIT / "build" / ("lifelong.exe" if os.name == "nt" else "lifelong")
 PROBLEMS = STARTKIT / "example_problems"
+# Windows: the Start-Kit is built with MSYS2 UCRT64 (scripts/setup_startkit_windows.ps1); its DLLs
+# (boost, libstdc++, python) live there.  Override with WVDM_MSYS2_BIN if MSYS2 is elsewhere.
+MSYS2_BIN = os.environ.get("WVDM_MSYS2_BIN", r"C:\msys64\ucrt64\bin")
+
+
+def load_average() -> float:
+    """1-minute load average on Unix.  Windows has none: the number of busy logical CPUs right now
+    (CPU utilisation times the CPU count), which is on the same scale."""
+    if hasattr(os, "getloadavg"):
+        return os.getloadavg()[0]
+    import psutil
+    return psutil.cpu_percent(interval=1.0) / 100.0 * (os.cpu_count() or 1)
 
 
 @dataclass(frozen=True)
@@ -48,6 +60,10 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
     # Our event layer (patches/startkit_events.patch): hidden blocked cells in the simulator,
     # closures in the planner's copy of the map, and a telemetry-only closing rule.
     env = {k: v for k, v in os.environ.items() if not k.startswith("WVDM_")}
+    if os.name == "nt":
+        env["PATH"] = MSYS2_BIN + os.pathsep + env.get("PATH", "")
+        for key in ("PYTHONHOME", "PYTHONPATH", "VIRTUAL_ENV"):   # the embedded MSYS2 python must find its own stdlib
+            env.pop(key, None)
     extra = []
     for name, value in (("WVDM_EVENTS", events), ("WVDM_CLOSURES", closures)):
         if value:
@@ -66,10 +82,10 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
     if max_load is not None:
         # the default planner is anytime: other programs loading the machine change its plans
         waited = 0
-        while os.getloadavg()[0] > max_load and waited < 3600:
+        while load_average() > max_load and waited < 3600:
             time.sleep(10)
             waited += 10
-    load_before = os.getloadavg()[0]
+    load_before = load_average()
     started = time.time()
     done = subprocess.run(command, cwd=STARTKIT, capture_output=True, text=True, env=env)
     for path in extra:
@@ -90,7 +106,7 @@ def run_episode(problem: str, ticks: int, limits: Limits = Limits(), delay_seed:
             "blocked_moves": _counter(done.stderr, "blocked_moves"),
             "closures_made": _counter(done.stderr, "closures_made"), "rebuilds": _counter(done.stderr, "rebuilds"),
             "seconds": round(seconds, 2), "load_before": round(load_before, 1),
-            "load_after": round(os.getloadavg()[0], 1), "provenance": provenance()}
+            "load_after": round(load_average(), 1), "provenance": provenance()}
 
 
 def provenance() -> dict:

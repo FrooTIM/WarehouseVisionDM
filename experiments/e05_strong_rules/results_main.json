@@ -1,0 +1,182 @@
+{
+  "main": {
+    "split": "main",
+    "seeds": 60,
+    "dropped_seeds": [],
+    "mean_TR": {
+      "detect_standard": 98.61,
+      "ideal_end": 98.49,
+      "ideal_fixed_100": 93.85,
+      "ideal_fixed_200": 94.24,
+      "ideal_fixed_400": 95.88,
+      "ideal_fixed_800": 96.5,
+      "look_wait_100": 98.08,
+      "look_wait_200": 97.93,
+      "look_wait_25": 98.17,
+      "look_wait_50": 97.34,
+      "no_event": 100.0,
+      "oracle_100": 97.92,
+      "oracle_200": 98.01,
+      "oracle_400": 98.47,
+      "oracle_50": 99.2,
+      "oracle_800": 95.95,
+      "rule_10_100_1": 90.3,
+      "rule_10_100_2": 88.55,
+      "rule_10_400_1": 84.79,
+      "rule_10_400_2": 82.45,
+      "rule_20_100_1": 92.56,
+      "rule_20_100_2": 93.6,
+      "rule_20_400_1": 85.33,
+      "rule_20_400_2": 83.12,
+      "rule_40_100_1": 95.47,
+      "rule_40_100_2": 94.85,
+      "rule_40_400_1": 86.91,
+      "rule_40_400_2": 90.6,
+      "telemetry_only": 92.84
+    },
+    "choices": {
+      "oracle": {
+        "even": "oracle_50",
+        "odd": "detect_standard"
+      },
+      "detector_rule": {
+        "even": "look_wait_100",
+        "odd": "detect_standard"
+      },
+      "telemetry_rule": {
+        "even": "rule_40_100_2",
+        "odd": "rule_40_100_1"
+      },
+      "best_rule": {
+        "even": "look_wait_100",
+        "odd": "detect_standard"
+      },
+      "ideal_telemetry": {
+        "even": "ideal_end",
+        "odd": "ideal_end"
+      }
+    },
+    "loss_telemetry_only": [
+      7.16,
+      4.99,
+      9.48
+    ],
+    "H_or": [
+      5.69,
+      3.83,
+      7.66
+    ],
+    "G_oracle_minus_best_rule": [
+      0.52,
+      -0.17,
+      1.21
+    ],
+    "s_std": [
+      1.014,
+      0.88,
+      1.186
+    ],
+    "s_pipe": [
+      0.908,
+      0.784,
+      1.031
+    ],
+    "best_threshold_mean_TR": {
+      "oracle_50": 99.2,
+      "oracle_100": 97.92,
+      "oracle_200": 98.01,
+      "oracle_400": 98.47,
+      "oracle_800": 95.95
+    },
+    "s_tel": [
+      0.324,
+      0.066,
+      0.522
+    ],
+    "s_tel_ideal": [
+      0.993,
+      0.801,
+      1.228
+    ],
+    "verdict": "NARROW to perception: a detector + rule takes the solver-side gain"
+  },
+  "traffic": {
+    "split": "traffic",
+    "seeds": 60,
+    "dropped_seeds": [],
+    "mean_TR": {
+      "detect_standard": 98.67,
+      "look_wait_100": 98.58,
+      "look_wait_200": 97.79,
+      "look_wait_25": 98.79,
+      "look_wait_50": 98.78,
+      "no_event": 100.0,
+      "oracle_100": 98.66,
+      "oracle_200": 98.79,
+      "oracle_400": 98.44,
+      "oracle_50": 98.87,
+      "oracle_800": 96.67,
+      "telemetry_only": 93.5
+    },
+    "choices": {
+      "oracle": {
+        "even": "oracle_200",
+        "odd": "oracle_50"
+      },
+      "detector_rule": {
+        "even": "look_wait_50",
+        "odd": "look_wait_25"
+      },
+      "telemetry_rule": {
+        "even": "telemetry_only",
+        "odd": "telemetry_only"
+      },
+      "best_rule": {
+        "even": "look_wait_50",
+        "odd": "look_wait_25"
+      }
+    },
+    "loss_telemetry_only": [
+      6.5,
+      5.13,
+      7.98
+    ],
+    "H_or": [
+      5.21,
+      4.03,
+      6.47
+    ],
+    "G_oracle_minus_best_rule": [
+      0.02,
+      -0.59,
+      0.62
+    ],
+    "s_std": [
+      0.993,
+      0.902,
+      1.097
+    ],
+    "s_pipe": [
+      0.996,
+      0.888,
+      1.125
+    ],
+    "best_threshold_mean_TR": {
+      "oracle_50": 98.87,
+      "oracle_100": 98.66,
+      "oracle_200": 98.79,
+      "oracle_400": 98.44,
+      "oracle_800": 96.67
+    }
+  },
+  "M5_best_threshold": {
+    "robots_200": {
+      "even": "oracle_50",
+      "odd": "detect_standard"
+    },
+    "robots_100": {
+      "even": "oracle_200",
+      "odd": "oracle_50"
+    }
+  }
+}

@@ -11,7 +11,7 @@ mkdir -p "$DEST/maps" "$DEST/agents" "$DEST/tasks"
 curl -fsSL "$SRC/maps/warehouse_small.map" -o "$DEST/maps/warehouse_small.map"
 for n in 100 200 400; do curl -fsSL "$SRC/agents/warehouse_small_$n.agents" -o "$DEST/agents/warehouse_small_$n.agents"; done
 curl -fsSL "$SRC/tasks/warehouse_small.tasks" -o "$DEST/tasks/warehouse_small_2023.tasks"
-python3 - "$DEST" <<'PY'
+"${PYTHON:-python3}" - "$DEST" <<'PY'
 import json, sys
 from pathlib import Path
 dest = Path(sys.argv[1])

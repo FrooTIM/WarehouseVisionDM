@@ -96,6 +96,20 @@ python3 -m experiments.e04_detection_and_duration.run main   # пересчёт 
 
 Обёртка для запуска эпизодов — `wvdm/startkit.py`. Каталог `external/` в репозиторий не входит.
 
+### Windows (без WSL)
+
+Start-Kit собирается нативно через MSYS2 UCRT64 (gcc, cmake, boost, pybind11), опыты идут из обычного Python-окружения:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\setup_windows.ps1   # MSYS2, сборка, склад, .venv
+.venv\Scripts\python -m experiments.e05_strong_rules.run smoke         # проверка сборки, ~1 мин
+.venv\Scripts\python -m experiments.e05_strong_rules.run main          # E05, 1740 эпизодов
+.venv\Scripts\python -m experiments.e05_strong_rules.run traffic       # E05, 100 роботов
+.venv\Scripts\python -m experiments.e05_strong_rules.analyze main
+```
+
+Если MSYS2 стоит не в `C:\msys64`, задать `WVDM_MSYS2_BIN` (каталог `...\ucrt64\bin`). Нагрузка машины на Windows — число занятых логических ядер (вместо `getloadavg`).
+
 ## Что уже известно о симуляторе
 
 - Он идёт в реальном времени: эпизод в 2000 тиков на маленьком складе — около 17 с, на большом в 5000 тиков — около 8 минут.
