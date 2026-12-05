@@ -106,7 +106,7 @@ index 84bb171..e84ed6c 100644
  void init_heuristic(HeuristicTable& ht, SharedEnvironment* env, int goal_location);
  
 diff --git a/default_planner/planner.cpp b/default_planner/planner.cpp
-index 6797dc7..e4268a9 100644
+index 6797dc7..ea79192 100644
 --- a/default_planner/planner.cpp
 +++ b/default_planner/planner.cpp
 @@ -22,6 +22,15 @@
@@ -121,7 +121,7 @@ index 6797dc7..e4268a9 100644
 +#include <deque>
 +#include <sstream>
 +#include "nlohmann/json.hpp"
-+namespace wvdm { int first_bump_of(int k); }   // defined in Simulator.cpp
++namespace wvdm { int first_bump_of(int k); std::vector<std::pair<int,int>> take_bumps(); }   // defined in Simulator.cpp
  
  
  namespace DefaultPlanner{
@@ -152,7 +152,7 @@ index 6797dc7..e4268a9 100644
                  local_priority[i] = local_priority[i] + 1;
              }
  
-@@ -340,9 +349,241 @@ namespace DefaultPlanner{
+@@ -340,9 +349,288 @@ namespace DefaultPlanner{
       * Finally, it computes the actions for the agents using PIBT that follows the guide path heuristics and returns the actions.
       * Note that the default planner ignores the turning action costs, and post-processes turning actions as additional delays on top of original plan.
       */
@@ -166,14 +166,24 @@ index 6797dc7..e4268a9 100644
 +    //                        robots, and is not in a reported delay, files a report against
 +    //                        that cell; the cell is closed for T_close ticks once K different
 +    //                        robots reported it within 4 T_stop ticks ("T_stop,T_close,K",
-+    //                        K = 1 when omitted).
++    //                        K = 1 when omitted).  Stronger form "T_stop,T_close,K,E,B" (E06):
++    //                        close E cells straight ahead instead of one (the event's extent is
++    //                        unknown, so cover a run), and when a cell is reported again within
++    //                        one closure length after its last rule closure ended, close it for
++    //                        B times as long as last time (capped at MAX_RULE_CLOSE).  E = B = 1
++    //                        is exactly the rule above.  A sixth field 1 ("1,C,1,E,B,1") switches
++    //                        the trigger from stalls to bump reports: a robot whose forward move
++    //                        was refused reports the cell (its own obstacle sensor); S and K are
++    //                        then unused.
 +    namespace wvdm {
 +    struct Closure { std::vector<int> cells; int from; int to; bool by_rule = false; };
 +    std::vector<Closure> schedule;
 +    std::vector<int> base_map;
 +    std::set<int> active;
 +    bool loaded = false;
-+    int t_stop = 0, t_close = 0, witnesses = 1;
++    int t_stop = 0, t_close = 0, witnesses = 1, extent = 1, backoff = 1, trigger = 0;
++    std::map<int, std::pair<int,int>> last_rule;              // cell -> (duration, end tick) of its last rule closure
++    const int MAX_RULE_CLOSE = 1600;
 +    std::map<int, std::vector<std::pair<int,int>>> reports;   // cell -> (robot, tick) of stalls in front of it
 +    std::vector<int> last_loc, since;
 +    long closures_made = 0, rebuilds = 0;
@@ -219,9 +229,38 @@ index 6797dc7..e4268a9 100644
 +            std::istringstream in(rule);
 +            in >> t_stop >> comma >> t_close;
 +            if (in >> comma >> witnesses) {} else witnesses = 1;
++            if (in >> comma >> extent) {} else extent = 1;
++            if (in >> comma >> backoff) {} else backoff = 1;
++            if (in >> comma >> trigger) {} else trigger = 0;
++            if (extent < 1) extent = 1;
++            if (backoff < 1) backoff = 1;
 +            last_loc.assign(env->num_of_agents, -1);
 +            since.assign(env->num_of_agents, 0);
 +        }
++    }
++
++    // Close a run of `extent` cells from `first` along `step`, with the backoff on its duration.
++    bool close_run(SharedEnvironment* env, int first, int step, int now, int& pending)
++    {
++        std::vector<int> run{first};
++        for (int k = 1; k < extent; k++)
++        {
++            const int cur = run.back(), next = cur + step;
++            if (next < 0 || next >= (int)base_map.size() || base_map[next] == 1) break;
++            if (step == 1 && next % env->cols == 0) break;
++            if (step == -1 && cur % env->cols == 0) break;
++            run.push_back(next);
++        }
++        if ((int)active.size() + pending + (int)run.size() > MAX_RULE_CELLS * extent) return false;
++        pending += (int)run.size();
++        int duration = t_close;
++        auto last = last_rule.find(first);
++        if (backoff > 1 && last != last_rule.end() && now - last->second.second <= last->second.first)
++            duration = std::min(last->second.first * backoff, MAX_RULE_CLOSE);
++        last_rule[first] = {duration, now + duration};
++        schedule.push_back({run, now, now + duration, true});
++        closures_made++;
++        return true;
 +    }
 +
 +    void telemetry_rule(SharedEnvironment* env)
@@ -229,6 +268,18 @@ index 6797dc7..e4268a9 100644
 +        if (t_stop <= 0 || (int)env->system_states.size() != env->num_of_agents) return;
 +        const int now = env->system_timestep;
 +        int pending = 0;
++        if (trigger == 1)
++        {
++            std::set<int> done;
++            for (const auto& [cell, step] : ::wvdm::take_bumps())
++            {
++                if (cell < 0 || cell >= (int)base_map.size() || base_map[cell] == 1) continue;
++                if (active.count(cell) || done.count(cell)) continue;
++                done.insert(cell);
++                close_run(env, cell, step, now, pending);
++            }
++            return;
++        }
 +        std::set<int> occupied_cells;
 +        for (const auto& st : env->system_states) occupied_cells.insert(st.location);
 +        for (int i = 0; i < env->num_of_agents; i++)
@@ -251,11 +302,7 @@ index 6797dc7..e4268a9 100644
 +            seen.erase(std::remove_if(seen.begin(), seen.end(), [&](const std::pair<int,int>& r){ return now - r.second > 4 * t_stop || r.first == i; }), seen.end());
 +            seen.push_back({i, now});
 +            if ((int)seen.size() < witnesses) continue;   // closes only after this many different robots stalled in front of the cell
-+            if ((int)active.size() + pending >= MAX_RULE_CELLS) continue;
-+            pending++;
-+            seen.clear();
-+            schedule.push_back({{ahead}, now, now + t_close, true});
-+            closures_made++;
++            if (close_run(env, ahead, step, now, pending)) seen.clear();
 +        }
 +    }
 +
@@ -395,16 +442,18 @@ index 6797dc7..e4268a9 100644
          if (env == nullptr || env->num_of_agents <= 0){
              return;
 diff --git a/src/Simulator.cpp b/src/Simulator.cpp
-index 6160cd7..68a1ff4 100644
+index 6160cd7..06cca51 100644
 --- a/src/Simulator.cpp
 +++ b/src/Simulator.cpp
-@@ -3,6 +3,86 @@
+@@ -3,6 +3,93 @@
  #include <sstream>
  #include <stdexcept>
  using json = nlohmann::ordered_json;
 +#include <cstdlib>
 +#include <set>
 +#include <atomic>
++#include <mutex>
++#include <vector>
 +#include <fstream>
 +#include <iostream>
 +
@@ -480,12 +529,17 @@ index 6160cd7..68a1ff4 100644
 +std::set<int> refused_agents;
 +bool release_enabled() { static const bool on = std::getenv("WVDM_RELEASE") != nullptr && std::string(std::getenv("WVDM_RELEASE")) == "1"; return on; }
 +std::set<int> take_refused() { std::set<int> out; out.swap(refused_agents); return out; }
++// Bump reports for the telemetry rule (trigger 1): the cell a robot's forward move was refused
++// into and the step of that move.  A robot's own obstacle sensor; read by the planner thread.
++std::mutex bump_mutex;
++std::vector<std::pair<int,int>> bump_reports;
++std::vector<std::pair<int,int>> take_bumps() { std::lock_guard<std::mutex> g(bump_mutex); std::vector<std::pair<int,int>> out; out.swap(bump_reports); return out; }
 +}
 +// ------------------------------------------------------------------------------------------
  
  namespace {
  
-@@ -176,6 +256,15 @@ vector<State> Simulator::move(int move_time_limit) //move one single 100ms step
+@@ -176,6 +263,20 @@ vector<State> Simulator::move(int move_time_limit) //move one single 100ms step
              // cout<<"agent "<<i<<" delayed"<<endl;
              actions[i] = Action::W;
          }
@@ -496,6 +550,11 @@ index 6160cd7..68a1ff4 100644
 +            actions[i] = Action::W;
 +            wvdm::blocked_moves++;
 +            wvdm::refused_agents.insert(i);
++            {
++                const int step = wvdm::step_of(curr_states[i].orientation, map.cols);
++                std::lock_guard<std::mutex> g(wvdm::bump_mutex);
++                wvdm::bump_reports.push_back({curr_states[i].location + step, step});
++            }
 +            if (wvdm::blocked_moves % 50 == 1) std::cerr << "WVDM sim t=" << timestep << " blocked_moves " << wvdm::blocked_moves << std::endl;
 +        }
          record_planned_movements(actions[i], i);

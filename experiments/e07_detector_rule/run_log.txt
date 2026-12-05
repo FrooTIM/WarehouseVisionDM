@@ -1,0 +1,63 @@
+{
+ "detector_recall": {
+  "background": 1.0,
+  "robot": 1.0,
+  "box": 1.0,
+  "person": 1.0,
+  "shadow": 1.0
+ },
+ "A": {
+  "trained_1frame": [
+   12,
+   18
+  ],
+  "perfect_1frame": [
+   12,
+   18
+  ],
+  "trained_3frames": [
+   18,
+   18
+  ],
+  "perfect_3frames": [
+   18,
+   18
+  ]
+ },
+ "best_qwen": {
+  "condition": "qwen2.5vl-7b_scenes_event_only_3frames",
+  "action_of_18": 9,
+  "event_of_18": 6,
+  "action_ambiguous_of_9": 3
+ },
+ "A_verdict": "VLM loses to detector + rule",
+ "B": {
+  "trained_1frame": {
+   "action": 0.667,
+   "event_amb": 0.333
+  },
+  "perfect_1frame": {
+   "action": 0.667,
+   "event_amb": 0.333
+  },
+  "trained_3frames": {
+   "action": 1.0,
+   "event_amb": 1.0
+  },
+  "perfect_3frames": {
+   "action": 1.0,
+   "event_amb": 1.0
+  }
+ },
+ "cnn": {
+  "1frame": {
+   "event": 0.7444444444444445,
+   "event_ambiguous": 0.6055555555555555
+  },
+  "3frames": {
+   "event": 1.0,
+   "event_ambiguous": 1.0
+  }
+ },
+ "B_verdict": "detector + rule is enough on these frames"
+}

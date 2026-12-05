@@ -1,0 +1,356 @@
+main: 2100 episodes to run (0 already done), 12 in parallel
+  10/2100 done, 0 failed, ~85 min left
+  20/2100 done, 0 failed, ~78 min left
+  30/2100 done, 0 failed, ~77 min left
+  40/2100 done, 0 failed, ~75 min left
+  50/2100 done, 0 failed, ~75 min left
+  60/2100 done, 0 failed, ~64 min left
+  70/2100 done, 0 failed, ~65 min left
+  80/2100 done, 0 failed, ~66 min left
+  90/2100 done, 0 failed, ~66 min left
+  100/2100 done, 0 failed, ~66 min left
+  110/2100 done, 0 failed, ~66 min left
+  120/2100 done, 0 failed, ~61 min left
+  130/2100 done, 0 failed, ~62 min left
+  140/2100 done, 0 failed, ~62 min left
+  150/2100 done, 0 failed, ~62 min left
+  160/2100 done, 0 failed, ~63 min left
+  170/2100 done, 0 failed, ~63 min left
+  180/2100 done, 0 failed, ~59 min left
+  190/2100 done, 0 failed, ~60 min left
+  200/2100 done, 0 failed, ~60 min left
+  210/2100 done, 0 failed, ~60 min left
+  220/2100 done, 0 failed, ~60 min left
+  230/2100 done, 0 failed, ~60 min left
+  240/2100 done, 0 failed, ~59 min left
+  241/2100 done, 1 failed, ~59 min left  LAST FAILED: bump_100_3_2 seed 406:  | WVDM planner t=840 closed=14 closures_made 13 rebuilds 18 | WVDM planner t=870 closed=17 closures_made 14 rebuilds 19 | WVDM planner t=910 closed=11 closures_made 14 rebuilds 20 | WVDM planner t=920 closed=15 closures_made 16 rebuilds 21 | WVDM planner t=940 closed=18 closures_made 17 rebuilds 22
+  250/2100 done, 1 failed, ~58 min left
+  260/2100 done, 1 failed, ~58 min left
+  270/2100 done, 1 failed, ~58 min left
+  280/2100 done, 1 failed, ~58 min left
+  290/2100 done, 1 failed, ~58 min left
+  300/2100 done, 1 failed, ~57 min left
+  310/2100 done, 1 failed, ~56 min left
+  320/2100 done, 1 failed, ~56 min left
+  330/2100 done, 1 failed, ~56 min left
+  340/2100 done, 1 failed, ~56 min left
+  350/2100 done, 1 failed, ~55 min left
+  360/2100 done, 1 failed, ~56 min left
+  370/2100 done, 1 failed, ~55 min left
+  380/2100 done, 1 failed, ~54 min left
+  390/2100 done, 1 failed, ~54 min left
+  400/2100 done, 1 failed, ~54 min left
+  410/2100 done, 1 failed, ~54 min left
+  420/2100 done, 1 failed, ~54 min left
+  430/2100 done, 1 failed, ~53 min left
+  440/2100 done, 1 failed, ~53 min left
+  450/2100 done, 1 failed, ~53 min left
+  460/2100 done, 1 failed, ~52 min left
+  470/2100 done, 1 failed, ~52 min left
+  480/2100 done, 1 failed, ~52 min left
+  490/2100 done, 1 failed, ~52 min left
+  500/2100 done, 1 failed, ~52 min left
+  510/2100 done, 1 failed, ~52 min left
+  520/2100 done, 1 failed, ~52 min left
+  530/2100 done, 1 failed, ~51 min left
+  540/2100 done, 1 failed, ~50 min left
+  550/2100 done, 1 failed, ~50 min left
+  560/2100 done, 1 failed, ~50 min left
+  570/2100 done, 1 failed, ~58 min left
+  580/2100 done, 1 failed, ~98 min left
+  590/2100 done, 1 failed, ~97 min left
+  600/2100 done, 1 failed, ~94 min left
+  610/2100 done, 1 failed, ~93 min left
+  620/2100 done, 1 failed, ~92 min left
+  630/2100 done, 1 failed, ~91 min left
+  640/2100 done, 1 failed, ~90 min left
+  650/2100 done, 1 failed, ~88 min left
+  660/2100 done, 1 failed, ~86 min left
+  670/2100 done, 1 failed, ~85 min left
+  680/2100 done, 1 failed, ~84 min left
+  690/2100 done, 1 failed, ~83 min left
+  700/2100 done, 1 failed, ~82 min left
+  710/2100 done, 2 failed, ~87 min left  LAST FAILED: rule_20_100_2_3_1 seed 420: 30 | WVDM planner t=610 closed=18 closures_made 31 rebuilds 31 | WVDM planner t=620 closed=15 closures_made 31 rebuilds 32 | WVDM planner t=630 closed=12 closures_made 32 rebuilds 33 | WVDM planner t=650 closed=6 closures_made 33 rebuilds 34 | WVDM planner t=660 closed=9 closures_made 34 rebuilds 35
+  720/2100 done, 2 failed, ~112 min left
+  730/2100 done, 2 failed, ~110 min left
+  740/2100 done, 2 failed, ~108 min left
+  750/2100 done, 2 failed, ~107 min left
+  760/2100 done, 2 failed, ~105 min left
+  770/2100 done, 2 failed, ~103 min left
+  780/2100 done, 2 failed, ~102 min left
+  790/2100 done, 2 failed, ~100 min left
+  800/2100 done, 2 failed, ~99 min left
+  810/2100 done, 2 failed, ~97 min left
+  820/2100 done, 2 failed, ~96 min left
+  830/2100 done, 2 failed, ~94 min left
+  840/2100 done, 2 failed, ~93 min left
+  850/2100 done, 2 failed, ~92 min left
+  860/2100 done, 2 failed, ~90 min left
+  870/2100 done, 2 failed, ~89 min left
+  880/2100 done, 2 failed, ~88 min left
+  890/2100 done, 2 failed, ~86 min left
+  900/2100 done, 2 failed, ~85 min left
+  910/2100 done, 2 failed, ~84 min left
+  920/2100 done, 2 failed, ~83 min left
+  930/2100 done, 2 failed, ~81 min left
+  940/2100 done, 2 failed, ~80 min left
+  950/2100 done, 2 failed, ~79 min left
+  960/2100 done, 2 failed, ~78 min left
+  970/2100 done, 2 failed, ~77 min left
+  980/2100 done, 2 failed, ~76 min left
+  990/2100 done, 2 failed, ~75 min left
+  1000/2100 done, 2 failed, ~74 min left
+  1010/2100 done, 2 failed, ~72 min left
+  1020/2100 done, 2 failed, ~71 min left
+  1030/2100 done, 2 failed, ~70 min left
+  1040/2100 done, 2 failed, ~69 min left
+  1050/2100 done, 2 failed, ~68 min left
+  1060/2100 done, 2 failed, ~67 min left
+  1070/2100 done, 2 failed, ~66 min left
+  1080/2100 done, 2 failed, ~65 min left
+  1090/2100 done, 2 failed, ~64 min left
+  1100/2100 done, 2 failed, ~64 min left
+  1110/2100 done, 2 failed, ~63 min left
+  1120/2100 done, 2 failed, ~62 min left
+  1130/2100 done, 2 failed, ~61 min left
+  1140/2100 done, 2 failed, ~60 min left
+  1150/2100 done, 2 failed, ~59 min left
+  1160/2100 done, 2 failed, ~58 min left
+  1170/2100 done, 2 failed, ~57 min left
+  1180/2100 done, 2 failed, ~56 min left
+  1190/2100 done, 2 failed, ~55 min left
+  1200/2100 done, 2 failed, ~55 min left
+  1210/2100 done, 2 failed, ~54 min left
+  1220/2100 done, 2 failed, ~53 min left
+  1230/2100 done, 2 failed, ~52 min left
+  1240/2100 done, 2 failed, ~51 min left
+  1250/2100 done, 2 failed, ~51 min left
+  1260/2100 done, 2 failed, ~50 min left
+  1270/2100 done, 2 failed, ~49 min left
+  1280/2100 done, 2 failed, ~48 min left
+  1290/2100 done, 2 failed, ~48 min left
+  1300/2100 done, 2 failed, ~47 min left
+  1310/2100 done, 2 failed, ~46 min left
+  1320/2100 done, 2 failed, ~45 min left
+  1330/2100 done, 2 failed, ~44 min left
+  1340/2100 done, 2 failed, ~44 min left
+  1350/2100 done, 2 failed, ~44 min left
+  1360/2100 done, 2 failed, ~44 min left
+  1370/2100 done, 2 failed, ~43 min left
+  1380/2100 done, 2 failed, ~42 min left
+  1390/2100 done, 2 failed, ~41 min left
+  1400/2100 done, 2 failed, ~41 min left
+  1410/2100 done, 2 failed, ~40 min left
+  1420/2100 done, 2 failed, ~39 min left
+  1430/2100 done, 2 failed, ~39 min left
+  1440/2100 done, 2 failed, ~38 min left
+  1450/2100 done, 2 failed, ~40 min left
+  1460/2100 done, 2 failed, ~39 min left
+  1470/2100 done, 2 failed, ~38 min left
+  1480/2100 done, 2 failed, ~38 min left
+  1490/2100 done, 2 failed, ~37 min left
+  1500/2100 done, 2 failed, ~36 min left
+  1510/2100 done, 2 failed, ~35 min left
+  1520/2100 done, 2 failed, ~35 min left
+  1528/2100 done, 3 failed, ~34 min left  LAST FAILED: bump_50_1_2 seed 443:  | WVDM planner t=1630 closed=3 closures_made 67 rebuilds 34 | WVDM planner t=1640 closed=4 closures_made 68 rebuilds 35 | WVDM planner t=1660 closed=3 closures_made 68 rebuilds 36 | WVDM planner t=1670 closed=2 closures_made 68 rebuilds 37 | WVDM planner t=1680 closed=4 closures_made 70 rebuilds 38
+  1530/2100 done, 3 failed, ~34 min left
+  1540/2100 done, 3 failed, ~33 min left
+  1550/2100 done, 3 failed, ~33 min left
+  1560/2100 done, 3 failed, ~32 min left
+  1570/2100 done, 3 failed, ~31 min left
+  1580/2100 done, 3 failed, ~31 min left
+  1590/2100 done, 3 failed, ~30 min left
+  1600/2100 done, 3 failed, ~29 min left
+  1610/2100 done, 3 failed, ~28 min left
+  1620/2100 done, 3 failed, ~28 min left
+  1630/2100 done, 3 failed, ~27 min left
+  1640/2100 done, 3 failed, ~27 min left
+  1650/2100 done, 3 failed, ~26 min left
+  1660/2100 done, 3 failed, ~25 min left
+  1670/2100 done, 3 failed, ~25 min left
+  1680/2100 done, 3 failed, ~24 min left
+  1690/2100 done, 3 failed, ~23 min left
+  1700/2100 done, 3 failed, ~23 min left
+  1710/2100 done, 3 failed, ~22 min left
+  1720/2100 done, 3 failed, ~21 min left
+  1730/2100 done, 3 failed, ~21 min left
+  1740/2100 done, 3 failed, ~20 min left
+  1750/2100 done, 3 failed, ~20 min left
+  1760/2100 done, 3 failed, ~19 min left
+  1770/2100 done, 3 failed, ~18 min left
+  1780/2100 done, 3 failed, ~18 min left
+  1790/2100 done, 3 failed, ~17 min left
+  1800/2100 done, 3 failed, ~17 min left
+  1810/2100 done, 3 failed, ~16 min left
+  1820/2100 done, 3 failed, ~15 min left
+  1830/2100 done, 3 failed, ~15 min left
+  1840/2100 done, 3 failed, ~14 min left
+  1850/2100 done, 3 failed, ~14 min left
+  1860/2100 done, 3 failed, ~13 min left
+  1870/2100 done, 3 failed, ~13 min left
+  1880/2100 done, 3 failed, ~12 min left
+  1890/2100 done, 3 failed, ~11 min left
+  1900/2100 done, 3 failed, ~11 min left
+  1910/2100 done, 3 failed, ~10 min left
+  1920/2100 done, 3 failed, ~10 min left
+  1930/2100 done, 3 failed, ~9 min left
+  1940/2100 done, 3 failed, ~9 min left
+  1950/2100 done, 3 failed, ~8 min left
+  1960/2100 done, 3 failed, ~7 min left
+  1970/2100 done, 3 failed, ~7 min left
+  1980/2100 done, 3 failed, ~6 min left
+  1990/2100 done, 3 failed, ~6 min left
+  2000/2100 done, 3 failed, ~5 min left
+  2010/2100 done, 3 failed, ~5 min left
+  2020/2100 done, 3 failed, ~4 min left
+  2030/2100 done, 3 failed, ~4 min left
+  2040/2100 done, 3 failed, ~3 min left
+  2050/2100 done, 3 failed, ~3 min left
+  2060/2100 done, 3 failed, ~2 min left
+  2070/2100 done, 3 failed, ~2 min left
+  2080/2100 done, 3 failed, ~1 min left
+  2090/2100 done, 3 failed, ~1 min left
+  2100/2100 done, 3 failed, ~0 min left
+2100 episodes, 3 failed, 6518 s -> C:\Projects\ICML_2027\WarehouseVisionDM\experiments\e06_telemetry_rule_plus\main_episodes.jsonl
+{
+  "seeds": 57,
+  "dropped_seeds": [
+    406,
+    420,
+    443
+  ],
+  "mean_TR": {
+    "bump_100_1_1": 97.88,
+    "bump_100_1_2": 96.39,
+    "bump_100_3_1": 96.83,
+    "bump_100_3_2": 96.2,
+    "bump_200_1_1": 97.44,
+    "bump_200_1_2": 97.4,
+    "bump_200_3_1": 97.03,
+    "bump_200_3_2": 95.72,
+    "bump_50_1_1": 98.39,
+    "bump_50_1_2": 97.42,
+    "bump_50_3_1": 97.57,
+    "bump_50_3_2": 96.92,
+    "detect_standard": 97.82,
+    "ideal_end": 97.89,
+    "look_wait_100": 97.54,
+    "look_wait_25": 97.04,
+    "no_event": 100.0,
+    "oracle_50": 98.12,
+    "rule_20_100_1_1_1": 90.87,
+    "rule_20_100_1_1_2": 90.93,
+    "rule_20_100_1_3_1": 87.1,
+    "rule_20_100_1_3_2": 85.49,
+    "rule_20_100_2_1_1": 92.79,
+    "rule_20_100_2_1_2": 92.08,
+    "rule_20_100_2_3_1": 93.57,
+    "rule_20_100_2_3_2": 91.45,
+    "rule_40_100_1_1_1": 94.95,
+    "rule_40_100_1_1_2": 93.7,
+    "rule_40_100_1_3_1": 93.37,
+    "rule_40_100_1_3_2": 91.64,
+    "rule_40_100_2_1_1": 93.47,
+    "rule_40_100_2_1_2": 93.09,
+    "rule_40_100_2_3_1": 94.4,
+    "rule_40_100_2_3_2": 94.0,
+    "telemetry_only": 92.11
+  },
+  "choices": {
+    "oracle": {
+      "even": "oracle_50",
+      "odd": "oracle_50"
+    },
+    "old_rule": {
+      "even": "rule_40_100_1_1_1",
+      "odd": "rule_40_100_1_1_1"
+    },
+    "stall_rule": {
+      "even": "rule_40_100_1_1_1",
+      "odd": "rule_40_100_2_3_1"
+    },
+    "bump_rule": {
+      "even": "bump_50_1_1",
+      "odd": "bump_100_1_1"
+    },
+    "telemetry_plus": {
+      "even": "bump_50_1_1",
+      "odd": "bump_100_1_1"
+    },
+    "detector_rule": {
+      "even": "detect_standard",
+      "odd": "look_wait_100"
+    }
+  },
+  "loss_telemetry_only": [
+    7.89,
+    5.62,
+    10.32
+  ],
+  "H_or": [
+    6.01,
+    4.11,
+    8.05
+  ],
+  "s_old": [
+    0.473,
+    0.246,
+    0.655
+  ],
+  "s_stall_plus": [
+    0.328,
+    0.119,
+    0.498
+  ],
+  "s_bump": [
+    0.951,
+    0.777,
+    1.17
+  ],
+  "s_tel_plus": [
+    0.951,
+    0.773,
+    1.182
+  ],
+  "s_ideal_end": [
+    0.961,
+    0.777,
+    1.161
+  ],
+  "gain_from_strengthening_TR": [
+    2.87,
+    1.8,
+    3.98
+  ],
+  "D_detector_minus_tel_plus": [
+    -0.31,
+    -1.56,
+    0.98
+  ],
+  "ideal_end_minus_tel_plus": [
+    0.06,
+    -1.1,
+    1.3
+  ],
+  "verdict": "TELEMETRY ENOUGH: a strong telemetry rule takes the oracle's headroom (section 10 stop)",
+  "episodes": 2100,
+  "crashed_episodes": [
+    [
+      406,
+      "bump_100_3_2"
+    ],
+    [
+      420,
+      "rule_20_100_2_3_1"
+    ],
+    [
+      443,
+      "bump_50_1_2"
+    ]
+  ],
+  "planner_error_episodes": 54,
+  "load_before_mean_max": [
+    9.7,
+    21.2
+  ]
+}
